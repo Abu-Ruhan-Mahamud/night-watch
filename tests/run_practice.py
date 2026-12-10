@@ -35,6 +35,8 @@ pool = ThreadPoolExecutor(32)
 total = passed = 0
 for f in files:
     suite = json.load(open(f))
+    if "cases" not in suite:
+        continue  # no-expectation sets (extra_*.json) are replayed by tests/replay_extra.py
     print("#", f)
     for case in suite["cases"]:
         reqs = {r["id"]: r for r in case["requests"]}

@@ -325,7 +325,7 @@ def feature_of(l: str, w: int | None, flags: set):
     if re.search(r"cash[\s-]*outs?", l):
         if largest:
             return _win("f.cash_max_{}m", w, (45,))
-        if w == 60 and re.search(r"customer", l):
+        if w == 60:  # GUESS when said per account: one customer has one account
             return "f.cash_count_60m"
         return _win("f.cashouts_{}m", w, (10,))
     if re.search(r"bill\s+payments?|bills\b", l):
@@ -402,6 +402,20 @@ SEGMENT_WORDS = [(r"students?", "STUDENT"), (r"salaried", "SALARIED"), (r"busine
 RAILS = ("NPSB", "BEFTN", "RTGS", "INTERNAL")
 
 
+NON_NUMERIC = frozenset({
+    "event.type", "event.account_id", "event.customer.id", "event.customer.segment",
+    "event.customer.age_band", "event.customer.home_geo", "event.geo", "event.device_id",
+    "event.rail", "event.memo", "event.counterparty.account_id", "event.counterparty.bank",
+    "event.counterparty.name", "event.counterparty.first_seen", "event.agent_id", "event.card_id",
+    "event.merchant.id", "event.merchant.category", "event.merchant.country", "event.entry_mode",
+    "event.biller_category", "event.source", "event.source_country", "event.success",
+    "event.old_device_id", "event.new_device_id", "event.method", "event.beneficiary.account_id",
+    "event.beneficiary.bank", "event.beneficiary.name", "event.verdict", "txn.geo_is_home",
+    "counterparty.is_new", "counterparty.confirmed_fraud", "f.last_memo", "f.last_out_memo",
+    "f.last_reset_method", "f.new_device",
+})
+
+
 def _slug(s: str) -> str:
     s = re.sub(r"(?i)\b(?:the|a|an|this|that|its|their|is|was|has|have)\b", " ", s.lower())
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")[:60] or "undefined"
@@ -433,6 +447,11 @@ def _shortcut(s: str, l: str):
         return L("txn.geo_is_home", "eq", not neg)
     if re.search(r"(?:location|geo|place|city|where\s+(?:it|this\s+\w+|the\s+\w+)\s+(?:was|is)\s+made)\b.{0,40}\b(?:is|was|matches|equals)\s+(?:not\s+)?(?:exactly\s+)?(?:the\s+same\s+as\s+|equal\s+to\s+)?(?:the\s+customer's|their|the\s+customer’s)\s+(?:own\s+)?(?:usual|home)", l):
         return L("txn.geo_is_home", "eq", not neg)
+    if re.search(r"\boutside\s+(?:of\s+)?(?:the\s+customer's|their|its)\s+(?:own\s+)?(?:usual|home)", l):
+        return L("txn.geo_is_home", "eq", False)
+    if re.search(r"(?:card\s+payment|payment|it|purchase)\s+(?:is|was)\s+(not\s+)?(?:made\s+)?(online|at\s+a\s+point\s+of\s+sale|in\s+person|pos)\b", l):
+        m2 = re.search(r"(?:is|was)\s+(not\s+)?(?:made\s+)?(online|at\s+a\s+point\s+of\s+sale|in\s+person|pos)\b", l)
+        return L("event.entry_mode", "neq" if m2.group(1) else "eq", "ONLINE" if m2.group(2) == "online" else "POS")
     if re.search(r"(?:login|log-in)\s+(?:worked|succeeded|was\s+successful)", l):
         return L("event.success", "eq", not neg)
     if re.search(r"(?:login|log-in)\s+(?:failed|did\s+not\s+work|didn't\s+work)", l):
@@ -515,6 +534,8 @@ def parse_atom(s: str):
         return None
     op, val, m = cmp_
     kw = subject_keyword(lw, window, flags)
+    if kw in NON_NUMERIC and op in ("gt", "gte", "lt", "lte"):
+        return None  # a number compared with a text/boolean fact: not understood
     if kw is None:
         subj = work[:m.start()]
         if window is not None:

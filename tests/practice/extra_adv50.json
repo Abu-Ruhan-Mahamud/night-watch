@@ -1,0 +1,1405 @@
+{
+  "title": "Night Watch — Advanced Real-Case Practice Set (50 Deliveries)",
+  "format_version": "1.1",
+  "source_alignment": "Uses the official Night Watch event envelope, event names, field schemas, rule-language conventions, feature keywords and banking mechanics. All customers, accounts, payees, merchants and transactions are synthetic.",
+  "dataset_type": "synthetic_complex_practice_not_official_grader_tests",
+  "delivery_count": 50,
+  "session_count": 5,
+  "coverage": [
+    "account takeover: failed logins, SIM swap, device change, password reset, new beneficiary, new-payee transfer, freeze cascade",
+    "social engineering: elderly customer, memo keyword matching, HOLD, analyst LEGIT, live ruleset replacement",
+    "mule activity: multiple senders to shared payee, confirmed-fraud propagation, internal transfer, analyst FRAUD and LEGIT",
+    "card testing: repeated low-value card transactions, foreign online merchant, card rule priority and live ruleset replacement",
+    "dormant reactivation: long inactivity, incoming remittance, MFS cash-out velocity, distinct agents, geo anomaly and hold capacity",
+    "hold-capacity exhaustion: first hold consumes the hourly slot; a later HOLD becomes APPROVE with HOLD_CAPACITY_EXCEEDED"
+  ],
+  "instructions": [
+    "POST only each nested event object to /decide; do not send test_id or scenario.",
+    "Replay each session independently in seq order for the baseline run. Each session_id has isolated state.",
+    "Do not mix events from different sessions into one session state. SESSION_START is first and SESSION_END is last within each session.",
+    "Expected response bodies are intentionally omitted. Verify decisions, matched_rules, facts, reason_codes, freeze actions, available balances, holds and analyst resolutions against the official rules.",
+    "For ordering/idempotency stress, create separate replay variants: send a later seq before an earlier seq; resend an identical event; resend the same seq with a changed payload; and delay a missing seq beyond gap_timeout_ms.",
+    "For concurrency testing, replay separate sessions concurrently and issue simultaneous money-out events against the same account in a dedicated harness. This file is a sequential scenario corpus, not a concurrency scheduler.",
+    "A rule only has the meaning defined by the official keyword table. Do not add extra fraud heuristics.",
+    "The final dormant-account cash-out is designed to exercise HOLD_CAPACITY_EXCEEDED after the earlier hold has consumed the hour's only analyst slot."
+  ],
+  "sessions": [
+    {
+      "session_id": "REAL-ATO-01",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL-SCAM-02",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL-MULE-03",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL-CARD-04",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL-DORMANT-05",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "first_seq": 1,
+      "last_seq": 10
+    }
+  ],
+  "deliveries": [
+    {
+      "test_id": "CASE-01",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-11T21:00:00+06:00",
+        "received_at": "2026-12-11T21:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-11T21:00:00+06:00",
+          "night_end": "2026-12-12T00:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-ATO",
+              "customer_id": "C-ATO",
+              "balance": 180000
+            }
+          ],
+          "rules": {
+            "version": "ATO-LIVE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "ATO-01",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the customer’s SIM was swapped 60 minutes ago or less, and it is a transfer to a payee they have never paid before, and the amount is 30000 Taka or more, then decline it as an account takeover, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "ATO-02",
+                "priority": 20,
+                "enabled": true,
+                "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and the customer’s SIM was swapped 60 minutes ago or less, then hold it for the analysts as an account takeover, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "CASE-02",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-11T21:03:00+06:00",
+        "received_at": "2026-12-11T21:03:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-OLD",
+        "geo": "Chattogram",
+        "success": false
+      }
+    },
+    {
+      "test_id": "CASE-03",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 3,
+        "type": "LOGIN",
+        "ts": "2026-12-11T21:05:00+06:00",
+        "received_at": "2026-12-11T21:05:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-OLD",
+        "geo": "Chattogram",
+        "success": false
+      }
+    },
+    {
+      "test_id": "CASE-04",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 4,
+        "type": "SIM_SWAP",
+        "ts": "2026-12-11T21:08:00+06:00",
+        "received_at": "2026-12-11T21:08:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        }
+      }
+    },
+    {
+      "test_id": "CASE-05",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 5,
+        "type": "DEVICE_CHANGE",
+        "ts": "2026-12-11T21:12:00+06:00",
+        "received_at": "2026-12-11T21:12:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "old_device_id": "D-OLD",
+        "new_device_id": "D-NEW"
+      }
+    },
+    {
+      "test_id": "CASE-06",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 6,
+        "type": "PASSWORD_RESET",
+        "ts": "2026-12-11T21:14:00+06:00",
+        "received_at": "2026-12-11T21:14:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-NEW",
+        "method": "SMS_OTP"
+      }
+    },
+    {
+      "test_id": "CASE-07",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 7,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-11T21:16:00+06:00",
+        "received_at": "2026-12-11T21:16:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "beneficiary": {
+          "account_id": "X-9001",
+          "bank": "North Bank",
+          "name": "Quick Cash Services"
+        }
+      }
+    },
+    {
+      "test_id": "CASE-08",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T21:20:00+06:00",
+        "received_at": "2026-12-11T21:20:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-ATO",
+        "amount": 55000,
+        "rail": "NPSB",
+        "device_id": "D-NEW",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-9001",
+          "bank": "North Bank",
+          "name": "Quick Cash Services",
+          "first_seen": null
+        },
+        "memo": "urgent family payment"
+      }
+    },
+    {
+      "test_id": "CASE-09",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 9,
+        "type": "BILL_PAY",
+        "ts": "2026-12-11T21:25:00+06:00",
+        "received_at": "2026-12-11T21:25:02+06:00",
+        "customer": {
+          "id": "C-ATO",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 1,
+          "avg_monthly_out": 45000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-ATO",
+        "amount": 2500,
+        "biller_category": "ELECTRICITY"
+      }
+    },
+    {
+      "test_id": "CASE-10",
+      "scenario": "ATO takeover after SIM swap, failed logins, new device and newly added payee",
+      "event": {
+        "session_id": "REAL-ATO-01",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-11T21:30:00+06:00",
+        "received_at": "2026-12-11T21:30:02+06:00"
+      }
+    },
+    {
+      "test_id": "CASE-11",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-11T22:00:00+06:00",
+        "received_at": "2026-12-11T22:00:01+06:00",
+        "config": {
+          "night_start": "2026-12-11T22:00:00+06:00",
+          "night_end": "2026-12-12T01:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-ELDER",
+              "customer_id": "C-ELDER",
+              "balance": 240000
+            }
+          ],
+          "rules": {
+            "version": "SCAM-LIVE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "SCAM-01",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the customer is an elderly customer and the transfer memo contains any of these, ignoring case: \"police\", \"OTP\", \"PIN\", \"bKash agent\", then hold it for the analysts as a social engineering scam, and keep checking the rest."
+              },
+              {
+                "id": "SCAM-02",
+                "priority": 15,
+                "enabled": true,
+                "text": "If the amount is 50000 Taka or more and the payee is new, then decline it as a social engineering scam and keep checking the rest."
+              },
+              {
+                "id": "SCAM-03",
+                "priority": 30,
+                "enabled": false,
+                "text": "If the transfer is sent by RTGS, then approve it with no fraud reason and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "CASE-12",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-11T22:02:00+06:00",
+        "received_at": "2026-12-11T22:02:01+06:00",
+        "customer": {
+          "id": "C-ELDER",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2600,
+          "last_active_days": 0,
+          "avg_monthly_out": 22000,
+          "home_geo": "Rajshahi"
+        },
+        "device_id": "D-ELDER",
+        "geo": "Rajshahi",
+        "success": true
+      }
+    },
+    {
+      "test_id": "CASE-13",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 3,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-11T22:05:00+06:00",
+        "received_at": "2026-12-11T22:05:01+06:00",
+        "customer": {
+          "id": "C-ELDER",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2600,
+          "last_active_days": 0,
+          "avg_monthly_out": 22000,
+          "home_geo": "Rajshahi"
+        },
+        "beneficiary": {
+          "account_id": "X-AGENT",
+          "bank": "Metro Bank",
+          "name": "Customer Care Desk"
+        }
+      }
+    },
+    {
+      "test_id": "CASE-14",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 4,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T22:09:00+06:00",
+        "received_at": "2026-12-11T22:09:01+06:00",
+        "customer": {
+          "id": "C-ELDER",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2600,
+          "last_active_days": 0,
+          "avg_monthly_out": 22000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-ELDER",
+        "amount": 35000,
+        "rail": "BEFTN",
+        "device_id": "D-ELDER",
+        "geo": "Rajshahi",
+        "counterparty": {
+          "account_id": "X-AGENT",
+          "bank": "Metro Bank",
+          "name": "Customer Care Desk",
+          "first_seen": null
+        },
+        "memo": "police asked for OTP"
+      }
+    },
+    {
+      "test_id": "CASE-15",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 5,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-11T22:12:00+06:00",
+        "received_at": "2026-12-11T22:12:01+06:00",
+        "ref_seq": 4,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "CASE-16",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 6,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-11T22:16:00+06:00",
+        "received_at": "2026-12-11T22:16:01+06:00",
+        "rules": {
+          "version": "SCAM-LIVE-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "SCAM-04",
+              "priority": 1,
+              "enabled": true,
+              "text": "If the customer is an elderly customer and the transfer memo contains any of these, ignoring case: \"prize\", \"verification\", \"PIN\", then decline it as a social engineering scam, and don’t check any further rules."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "test_id": "CASE-17",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 7,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T22:20:00+06:00",
+        "received_at": "2026-12-11T22:20:01+06:00",
+        "customer": {
+          "id": "C-ELDER",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2600,
+          "last_active_days": 0,
+          "avg_monthly_out": 22000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-ELDER",
+        "amount": 70000,
+        "rail": "NPSB",
+        "device_id": "D-ELDER",
+        "geo": "Rajshahi",
+        "counterparty": {
+          "account_id": "X-NEW",
+          "bank": "Eastern Bank",
+          "name": "Prize Settlement",
+          "first_seen": null
+        },
+        "memo": "verification prize"
+      }
+    },
+    {
+      "test_id": "CASE-18",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 8,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-11T22:24:00+06:00",
+        "received_at": "2026-12-11T22:24:01+06:00",
+        "customer": {
+          "id": "C-ELDER",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2600,
+          "last_active_days": 0,
+          "avg_monthly_out": 22000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-ELDER",
+        "amount": 12000,
+        "source_country": "United Kingdom"
+      }
+    },
+    {
+      "test_id": "CASE-19",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 9,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-11T22:28:00+06:00",
+        "received_at": "2026-12-11T22:28:01+06:00",
+        "customer": {
+          "id": "C-ELDER",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2600,
+          "last_active_days": 0,
+          "avg_monthly_out": 22000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-ELDER",
+        "amount": 8000,
+        "agent_id": "AG-44",
+        "geo": "Rajshahi",
+        "memo": "medicine"
+      }
+    },
+    {
+      "test_id": "CASE-20",
+      "scenario": "Elderly social-engineering scam, analyst LEGIT resolution, live rule replacement and incoming credit",
+      "event": {
+        "session_id": "REAL-SCAM-02",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-11T22:32:00+06:00",
+        "received_at": "2026-12-11T22:32:01+06:00"
+      }
+    },
+    {
+      "test_id": "CASE-21",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-11T23:00:00+06:00",
+        "received_at": "2026-12-11T23:00:03+06:00",
+        "config": {
+          "night_start": "2026-12-11T23:00:00+06:00",
+          "night_end": "2026-12-12T02:00:00+06:00",
+          "hold_capacity_per_hour": 3,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-MULE-A",
+              "customer_id": "C-MULE-A",
+              "balance": 90000
+            },
+            {
+              "account_id": "A-MULE-B",
+              "customer_id": "C-MULE-B",
+              "balance": 160000
+            }
+          ],
+          "rules": {
+            "version": "MULE-LIVE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "MULE-01",
+                "priority": 10,
+                "enabled": true,
+                "text": "If 2 or more different customer accounts have sent transfers to this same payee in the 60 minutes before this event, then hold it for the analysts as mule activity, and keep checking the rest."
+              },
+              {
+                "id": "MULE-02",
+                "priority": 20,
+                "enabled": true,
+                "text": "If the payee has been confirmed as a fraudster, then decline it as mule activity, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "MULE-03",
+                "priority": 30,
+                "enabled": true,
+                "text": "If the amount is 40000 Taka or more and the customer’s account was last active 90 days or more ago, then hold it for the analysts as dormant reactivation, and keep checking the rest."
+              },
+              {
+                "id": "MULE-04",
+                "priority": 25,
+                "enabled": true,
+                "text": "If the transfer is sent by INTERNAL and the amount is 50000 Taka or more, then hold it for the analysts as mule activity, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "CASE-22",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 2,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T23:02:00+06:00",
+        "received_at": "2026-12-11T23:02:03+06:00",
+        "customer": {
+          "id": "C-MULE-A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 400,
+          "last_active_days": 0,
+          "avg_monthly_out": 12000,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-MULE-A",
+        "amount": 12000,
+        "rail": "NPSB",
+        "device_id": "D-MA",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-MULE",
+          "bank": "City Bank",
+          "name": "M/S Fast Trade",
+          "first_seen": null
+        },
+        "memo": "consulting"
+      }
+    },
+    {
+      "test_id": "CASE-23",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 3,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T23:04:00+06:00",
+        "received_at": "2026-12-11T23:04:03+06:00",
+        "customer": {
+          "id": "C-MULE-B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-MULE-B",
+        "amount": 18000,
+        "rail": "BEFTN",
+        "device_id": "D-MB",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-MULE",
+          "bank": "City Bank",
+          "name": "M/S Fast Trade",
+          "first_seen": null
+        },
+        "memo": "invoice"
+      }
+    },
+    {
+      "test_id": "CASE-24",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 4,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T23:06:00+06:00",
+        "received_at": "2026-12-11T23:06:03+06:00",
+        "customer": {
+          "id": "C-MULE-A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 400,
+          "last_active_days": 0,
+          "avg_monthly_out": 12000,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-MULE-A",
+        "amount": 9000,
+        "rail": "RTGS",
+        "device_id": "D-MA",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-MULE",
+          "bank": "City Bank",
+          "name": "M/S Fast Trade",
+          "first_seen": null
+        },
+        "memo": "second invoice"
+      }
+    },
+    {
+      "test_id": "CASE-25",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 5,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-11T23:08:00+06:00",
+        "received_at": "2026-12-11T23:08:03+06:00",
+        "ref_seq": 2,
+        "verdict": "FRAUD"
+      }
+    },
+    {
+      "test_id": "CASE-26",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 6,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T23:10:00+06:00",
+        "received_at": "2026-12-11T23:10:03+06:00",
+        "customer": {
+          "id": "C-MULE-B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-MULE-B",
+        "amount": 22000,
+        "rail": "NPSB",
+        "device_id": "D-MB",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-MULE",
+          "bank": "City Bank",
+          "name": "M/S Fast Trade",
+          "first_seen": "2026-12-11"
+        },
+        "memo": "settlement"
+      }
+    },
+    {
+      "test_id": "CASE-27",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 7,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T23:14:00+06:00",
+        "received_at": "2026-12-11T23:14:03+06:00",
+        "customer": {
+          "id": "C-MULE-B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-MULE-B",
+        "amount": 60000,
+        "rail": "INTERNAL",
+        "device_id": "D-MB",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-MULE-A",
+          "bank": "Byte City Bank",
+          "name": "Mule Collection Account",
+          "first_seen": null
+        },
+        "memo": "move funds"
+      }
+    },
+    {
+      "test_id": "CASE-28",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 8,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-11T23:18:00+06:00",
+        "received_at": "2026-12-11T23:18:03+06:00",
+        "ref_seq": 7,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "CASE-29",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 9,
+        "type": "TRANSFER",
+        "ts": "2026-12-11T23:22:00+06:00",
+        "received_at": "2026-12-11T23:22:03+06:00",
+        "customer": {
+          "id": "C-MULE-A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 400,
+          "last_active_days": 0,
+          "avg_monthly_out": 12000,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-MULE-A",
+        "amount": 30000,
+        "rail": "NPSB",
+        "device_id": "D-MA",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-MULE",
+          "bank": "City Bank",
+          "name": "M/S Fast Trade",
+          "first_seen": null
+        },
+        "memo": "withdraw proceeds"
+      }
+    },
+    {
+      "test_id": "CASE-30",
+      "scenario": "Mule collection/dispersal, multi-sender payee, confirmed fraudster, internal transfer and analyst outcomes",
+      "event": {
+        "session_id": "REAL-MULE-03",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-11T23:28:00+06:00",
+        "received_at": "2026-12-11T23:28:03+06:00"
+      }
+    },
+    {
+      "test_id": "CASE-31",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-12T00:00:00+06:00",
+        "received_at": "2026-12-12T00:00:01+06:00",
+        "config": {
+          "night_start": "2026-12-12T00:00:00+06:00",
+          "night_end": "2026-12-12T03:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-CARD",
+              "customer_id": "C-CARD",
+              "balance": 300000
+            }
+          ],
+          "rules": {
+            "version": "CARD-LIVE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "CARD-01",
+                "priority": 10,
+                "enabled": true,
+                "text": "If this card has already made 3 or more payments of 100 Taka or less in the 10 minutes before this event, then decline it as card testing, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "CARD-02",
+                "priority": 20,
+                "enabled": true,
+                "text": "If the merchant country is not equal to the string \"BD\" and the card payment is online, then hold it for the analysts as card testing, and keep checking the rest."
+              },
+              {
+                "id": "CARD-03",
+                "priority": 30,
+                "enabled": true,
+                "text": "If the amount is 100000 Taka or more, then hold it for the analysts as card testing, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "CASE-32",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 2,
+        "type": "CARD_TXN",
+        "ts": "2026-12-12T00:02:00+06:00",
+        "received_at": "2026-12-12T00:02:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 20,
+        "card_id": "CARD-778",
+        "merchant": {
+          "id": "M-TEST",
+          "category": "DIGITAL_GOODS",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "CASE-33",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 3,
+        "type": "CARD_TXN",
+        "ts": "2026-12-12T00:04:00+06:00",
+        "received_at": "2026-12-12T00:04:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 35,
+        "card_id": "CARD-778",
+        "merchant": {
+          "id": "M-TEST",
+          "category": "DIGITAL_GOODS",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "CASE-34",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 4,
+        "type": "CARD_TXN",
+        "ts": "2026-12-12T00:06:00+06:00",
+        "received_at": "2026-12-12T00:06:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 50,
+        "card_id": "CARD-778",
+        "merchant": {
+          "id": "M-TEST",
+          "category": "DIGITAL_GOODS",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "CASE-35",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 5,
+        "type": "CARD_TXN",
+        "ts": "2026-12-12T00:08:00+06:00",
+        "received_at": "2026-12-12T00:08:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 125000,
+        "card_id": "CARD-778",
+        "merchant": {
+          "id": "M-FOREIGN",
+          "category": "ELECTRONICS",
+          "country": "SG"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "CASE-36",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 6,
+        "type": "CARD_TXN",
+        "ts": "2026-12-12T00:12:00+06:00",
+        "received_at": "2026-12-12T00:12:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 1800,
+        "card_id": "CARD-778",
+        "merchant": {
+          "id": "M-LOCAL",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "CASE-37",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 7,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-12T00:15:00+06:00",
+        "received_at": "2026-12-12T00:15:01+06:00",
+        "rules": {
+          "version": "CARD-LIVE-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "CARD-04",
+              "priority": 1,
+              "enabled": true,
+              "text": "If the merchant category is one of these: \"GROCERY\", then approve it with no fraud reason and keep checking the rest."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "test_id": "CASE-38",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 8,
+        "type": "CARD_TXN",
+        "ts": "2026-12-12T00:18:00+06:00",
+        "received_at": "2026-12-12T00:18:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 950,
+        "card_id": "CARD-778",
+        "merchant": {
+          "id": "M-LOCAL",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "CASE-39",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 9,
+        "type": "BILL_PAY",
+        "ts": "2026-12-12T00:22:00+06:00",
+        "received_at": "2026-12-12T00:22:01+06:00",
+        "customer": {
+          "id": "C-CARD",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2200,
+          "last_active_days": 1,
+          "avg_monthly_out": 90000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-CARD",
+        "amount": 4200,
+        "biller_category": "INTERNET"
+      }
+    },
+    {
+      "test_id": "CASE-40",
+      "scenario": "Stolen-card micro-charge pattern, foreign online merchant, card freeze and replacement ruleset",
+      "event": {
+        "session_id": "REAL-CARD-04",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-12T00:25:00+06:00",
+        "received_at": "2026-12-12T00:25:01+06:00"
+      }
+    },
+    {
+      "test_id": "CASE-41",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-12T01:00:00+06:00",
+        "received_at": "2026-12-12T01:00:04+06:00",
+        "config": {
+          "night_start": "2026-12-12T01:00:00+06:00",
+          "night_end": "2026-12-12T04:00:00+06:00",
+          "hold_capacity_per_hour": 1,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-DORMANT",
+              "customer_id": "C-DORMANT",
+              "balance": 125000
+            }
+          ],
+          "rules": {
+            "version": "DORMANT-LIVE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "DORM-01",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the customer’s account was last active 365 days or more ago and the amount is 50000 Taka or more, then hold it for the analysts as dormant reactivation, and keep checking the rest."
+              },
+              {
+                "id": "CASH-01",
+                "priority": 10,
+                "enabled": true,
+                "text": "If this account has already made 2 or more MFS cash-outs in the 60 minutes before this event, then hold it for the analysts as mule activity, and keep checking the rest."
+              },
+              {
+                "id": "OUT-01",
+                "priority": 20,
+                "enabled": true,
+                "text": "If the amount is 20000 Taka or more and the event happened outside the customer’s home city or district, then decline it as dormant reactivation and freeze the account, and don’t check any further rules."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "CASE-42",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-12T01:03:00+06:00",
+        "received_at": "2026-12-12T01:03:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "device_id": "D-OLD-EXPAT",
+        "geo": "Cumilla",
+        "success": true
+      }
+    },
+    {
+      "test_id": "CASE-43",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 3,
+        "type": "PASSWORD_RESET",
+        "ts": "2026-12-12T01:06:00+06:00",
+        "received_at": "2026-12-12T01:06:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "device_id": "D-OLD-EXPAT",
+        "method": "CALL_CENTER"
+      }
+    },
+    {
+      "test_id": "CASE-44",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 4,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-12T01:10:00+06:00",
+        "received_at": "2026-12-12T01:10:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-DORMANT",
+        "amount": 85000,
+        "source_country": "Saudi Arabia"
+      }
+    },
+    {
+      "test_id": "CASE-45",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 5,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-12T01:15:00+06:00",
+        "received_at": "2026-12-12T01:15:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-DORMANT",
+        "amount": 12000,
+        "agent_id": "AG-CUM-01",
+        "geo": "Cumilla",
+        "memo": "family expenses"
+      }
+    },
+    {
+      "test_id": "CASE-46",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 6,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-12T01:25:00+06:00",
+        "received_at": "2026-12-12T01:25:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-DORMANT",
+        "amount": 14000,
+        "agent_id": "AG-CUM-02",
+        "geo": "Cumilla",
+        "memo": "school fees"
+      }
+    },
+    {
+      "test_id": "CASE-47",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 7,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-12T01:35:00+06:00",
+        "received_at": "2026-12-12T01:35:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-DORMANT",
+        "amount": 16000,
+        "agent_id": "AG-CUM-03",
+        "geo": "Feni",
+        "memo": "urgent"
+      }
+    },
+    {
+      "test_id": "CASE-48",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 8,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-12T01:40:00+06:00",
+        "received_at": "2026-12-12T01:40:04+06:00",
+        "rules": {
+          "version": "DORMANT-LIVE-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "DORM-02",
+              "priority": 1,
+              "enabled": true,
+              "text": "If the number of different MFS agents used for cash-outs from this account in the 90 minutes before this event is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest."
+            },
+            {
+              "id": "DORM-03",
+              "priority": 2,
+              "enabled": true,
+              "text": "If the event is outside the customer’s home city or district and the amount is 15000 Taka or more, then decline it as dormant reactivation, freeze the account, and don’t check any further rules."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "test_id": "CASE-49",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 9,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-12T01:45:00+06:00",
+        "received_at": "2026-12-12T01:45:04+06:00",
+        "customer": {
+          "id": "C-DORMANT",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3300,
+          "last_active_days": 720,
+          "avg_monthly_out": 18000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-DORMANT",
+        "amount": 14000,
+        "agent_id": "AG-CUM-04",
+        "geo": "Feni",
+        "memo": "urgent family support"
+      }
+    },
+    {
+      "test_id": "CASE-50",
+      "scenario": "Dormant account reactivation, remittance, multiple MFS agents, hold-capacity exhaustion and geo anomaly",
+      "event": {
+        "session_id": "REAL-DORMANT-05",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-12T01:50:00+06:00",
+        "received_at": "2026-12-12T01:50:04+06:00"
+      }
+    }
+  ]
+}

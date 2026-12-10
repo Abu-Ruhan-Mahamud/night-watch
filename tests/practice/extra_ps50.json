@@ -1,0 +1,1260 @@
+{
+  "title": "Night Watch — 50-Delivery Practice Set",
+  "format_version": "1.0",
+  "source_alignment": "Event names, envelope, request fields, and banking mechanics follow the Night Watch Problem Statement and Rule Language. This is synthetic practice data, not an official grader test.",
+  "session_id": "PRACTICE-50",
+  "instructions": [
+    "Replay deliveries in seq order for this baseline run.",
+    "POST each event object to /decide. Do not send test_id or focus fields; send only the nested event object.",
+    "The expected response bodies are intentionally not hard-coded. Compare your implementation with the protocol and verify facts, decisions, ledger effects, and history.",
+    "For out-of-order and duplicate tests, create separate replay variants: deliver seq 3 before seq 2; resend an identical seq; then resend the same seq with a changed payload."
+  ],
+  "test_count": 50,
+  "deliveries": [
+    {
+      "test_id": "T01",
+      "focus": "Session initialization; opening balances and ruleset",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T02:00:00+06:00",
+          "hold_capacity_per_hour": 3,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-501",
+              "customer_id": "C-501",
+              "balance": 250000
+            },
+            {
+              "account_id": "A-502",
+              "customer_id": "C-502",
+              "balance": 500000
+            }
+          ],
+          "rules": {
+            "version": "PRACTICE-BASE",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": []
+          }
+        }
+      }
+    },
+    {
+      "test_id": "T02",
+      "focus": "Failed login event; non-money ACK",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-10T22:02:00+06:00",
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-501",
+        "geo": "Chattogram",
+        "success": false
+      }
+    },
+    {
+      "test_id": "T03",
+      "focus": "Second failed login on same customer/device",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 3,
+        "type": "LOGIN",
+        "ts": "2026-12-10T22:04:00+06:00",
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-501",
+        "geo": "Dhaka",
+        "success": false
+      }
+    },
+    {
+      "test_id": "T04",
+      "focus": "Successful login after failures",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 4,
+        "type": "LOGIN",
+        "ts": "2026-12-10T22:06:00+06:00",
+        "received_at": "2026-12-10T22:06:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-501",
+        "geo": "Chattogram",
+        "success": true
+      }
+    },
+    {
+      "test_id": "T05",
+      "focus": "SIM swap history event",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 5,
+        "type": "SIM_SWAP",
+        "ts": "2026-12-10T22:08:00+06:00",
+        "received_at": "2026-12-10T22:08:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        }
+      }
+    },
+    {
+      "test_id": "T06",
+      "focus": "New device registration history",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 6,
+        "type": "DEVICE_CHANGE",
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "old_device_id": "D-501",
+        "new_device_id": "D-502"
+      }
+    },
+    {
+      "test_id": "T07",
+      "focus": "Password reset by SMS OTP",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 7,
+        "type": "PASSWORD_RESET",
+        "ts": "2026-12-10T22:12:00+06:00",
+        "received_at": "2026-12-10T22:12:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-502",
+        "method": "SMS_OTP"
+      }
+    },
+    {
+      "test_id": "T08",
+      "focus": "Add beneficiary/payee",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 8,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-10T22:14:00+06:00",
+        "received_at": "2026-12-10T22:14:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "beneficiary": {
+          "account_id": "X-900",
+          "bank": "Eastern Bank",
+          "name": "Test Traders"
+        }
+      }
+    },
+    {
+      "test_id": "T09",
+      "focus": "Rule replacement; enable SIM-swap/new-payee HOLD rule",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 9,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-10T22:16:00+06:00",
+        "received_at": "2026-12-10T22:16:00+06:00",
+        "rules": {
+          "version": "PRACTICE-ATO",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "R-ATO-PRACTICE",
+              "priority": 10,
+              "enabled": true,
+              "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, then hold it for the analysts as an account takeover, and keep checking the rest."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "test_id": "T10",
+      "focus": "New payee transfer shortly after SIM swap; should exercise rule",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 10,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T22:18:00+06:00",
+        "received_at": "2026-12-10T22:18:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 12000,
+        "rail": "NPSB",
+        "device_id": "D-502",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-901",
+          "bank": "City Bank",
+          "name": "New Payee Ltd",
+          "first_seen": null
+        },
+        "memo": "urgent payment"
+      }
+    },
+    {
+      "test_id": "T11",
+      "focus": "Repeat transfer to previously seen payee",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 11,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T22:20:00+06:00",
+        "received_at": "2026-12-10T22:20:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 5000,
+        "rail": "BEFTN",
+        "device_id": "D-502",
+        "geo": "Chattogram",
+        "counterparty": {
+          "account_id": "X-900",
+          "bank": "Eastern Bank",
+          "name": "Test Traders",
+          "first_seen": "2026-11-20"
+        },
+        "memo": "invoice"
+      }
+    },
+    {
+      "test_id": "T12",
+      "focus": "Internal transfer between two in-night accounts",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 12,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T22:22:00+06:00",
+        "received_at": "2026-12-10T22:22:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 7000,
+        "rail": "INTERNAL",
+        "device_id": "D-502",
+        "geo": "Chattogram",
+        "counterparty": {
+          "account_id": "A-502",
+          "bank": "Byte City Bank",
+          "name": "C-502",
+          "first_seen": null
+        },
+        "memo": "family transfer"
+      }
+    },
+    {
+      "test_id": "T13",
+      "focus": "MFS cashout; first agent",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 13,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T22:24:00+06:00",
+        "received_at": "2026-12-10T22:24:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 3000,
+        "agent_id": "AG-01",
+        "geo": "Chattogram",
+        "memo": "cash"
+      }
+    },
+    {
+      "test_id": "T14",
+      "focus": "MFS cashout; different agent",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 14,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T22:26:00+06:00",
+        "received_at": "2026-12-10T22:26:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 4500,
+        "agent_id": "AG-02",
+        "geo": "Chattogram",
+        "memo": ""
+      }
+    },
+    {
+      "test_id": "T15",
+      "focus": "Card transaction online",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 15,
+        "type": "CARD_TXN",
+        "ts": "2026-12-10T22:28:00+06:00",
+        "received_at": "2026-12-10T22:28:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 1200,
+        "card_id": "CARD-501",
+        "merchant": {
+          "id": "M-01",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "T16",
+      "focus": "Card transaction POS",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 16,
+        "type": "CARD_TXN",
+        "ts": "2026-12-10T22:30:00+06:00",
+        "received_at": "2026-12-10T22:30:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 2500,
+        "card_id": "CARD-501",
+        "merchant": {
+          "id": "M-02",
+          "category": "FUEL",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "T17",
+      "focus": "Bill payment electricity",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 17,
+        "type": "BILL_PAY",
+        "ts": "2026-12-10T22:32:00+06:00",
+        "received_at": "2026-12-10T22:32:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 1800,
+        "biller_category": "ELECTRICITY"
+      }
+    },
+    {
+      "test_id": "T18",
+      "focus": "Bill payment internet",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 18,
+        "type": "BILL_PAY",
+        "ts": "2026-12-10T22:34:00+06:00",
+        "received_at": "2026-12-10T22:34:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 1500,
+        "biller_category": "INTERNET"
+      }
+    },
+    {
+      "test_id": "T19",
+      "focus": "Salary credit increases balance",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 19,
+        "type": "SALARY_CREDIT",
+        "ts": "2026-12-10T22:36:00+06:00",
+        "received_at": "2026-12-10T22:36:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 55000,
+        "source": "ABC Technologies"
+      }
+    },
+    {
+      "test_id": "T20",
+      "focus": "Remittance credit",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 20,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-10T22:38:00+06:00",
+        "received_at": "2026-12-10T22:38:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 25000,
+        "source_country": "UAE"
+      }
+    },
+    {
+      "test_id": "T21",
+      "focus": "Customer 2 successful login",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 21,
+        "type": "LOGIN",
+        "ts": "2026-12-10T22:40:00+06:00",
+        "received_at": "2026-12-10T22:40:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-502B",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "T22",
+      "focus": "Customer 2 beneficiary add",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 22,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-10T22:42:00+06:00",
+        "received_at": "2026-12-10T22:42:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "beneficiary": {
+          "account_id": "X-902",
+          "bank": "BRAC Bank",
+          "name": "Supplier"
+        }
+      }
+    },
+    {
+      "test_id": "T23",
+      "focus": "Customer 2 transfer to new payee",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 23,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T22:44:00+06:00",
+        "received_at": "2026-12-10T22:44:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 22000,
+        "rail": "RTGS",
+        "device_id": "D-502B",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-902",
+          "bank": "BRAC Bank",
+          "name": "Supplier",
+          "first_seen": null
+        },
+        "memo": "supplier payment"
+      }
+    },
+    {
+      "test_id": "T24",
+      "focus": "Customer 2 cashout",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 24,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T22:46:00+06:00",
+        "received_at": "2026-12-10T22:46:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 8000,
+        "agent_id": "AG-03",
+        "geo": "Dhaka",
+        "memo": ""
+      }
+    },
+    {
+      "test_id": "T25",
+      "focus": "Customer 2 card purchase",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 25,
+        "type": "CARD_TXN",
+        "ts": "2026-12-10T22:48:00+06:00",
+        "received_at": "2026-12-10T22:48:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 6400,
+        "card_id": "CARD-502",
+        "merchant": {
+          "id": "M-03",
+          "category": "ELECTRONICS",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "T26",
+      "focus": "Customer 2 bill payment",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 26,
+        "type": "BILL_PAY",
+        "ts": "2026-12-10T22:50:00+06:00",
+        "received_at": "2026-12-10T22:50:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 3200,
+        "biller_category": "GAS"
+      }
+    },
+    {
+      "test_id": "T27",
+      "focus": "Device change for customer 2",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 27,
+        "type": "DEVICE_CHANGE",
+        "ts": "2026-12-10T22:52:00+06:00",
+        "received_at": "2026-12-10T22:52:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "old_device_id": "D-502B",
+        "new_device_id": "D-503B"
+      }
+    },
+    {
+      "test_id": "T28",
+      "focus": "Password reset by call center",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 28,
+        "type": "PASSWORD_RESET",
+        "ts": "2026-12-10T22:54:00+06:00",
+        "received_at": "2026-12-10T22:54:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-503B",
+        "method": "CALL_CENTER"
+      }
+    },
+    {
+      "test_id": "T29",
+      "focus": "SIM swap for customer 2",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 29,
+        "type": "SIM_SWAP",
+        "ts": "2026-12-10T22:56:00+06:00",
+        "received_at": "2026-12-10T22:56:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        }
+      }
+    },
+    {
+      "test_id": "T30",
+      "focus": "Transfer after customer 2 SIM swap to new payee",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 30,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T22:58:00+06:00",
+        "received_at": "2026-12-10T22:58:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 15000,
+        "rail": "NPSB",
+        "device_id": "D-503B",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-903",
+          "bank": "Dutch-Bangla Bank",
+          "name": "Unknown Recipient",
+          "first_seen": null
+        },
+        "memo": "help"
+      }
+    },
+    {
+      "test_id": "T31",
+      "focus": "Another failed login customer 2",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 31,
+        "type": "LOGIN",
+        "ts": "2026-12-10T23:00:00+06:00",
+        "received_at": "2026-12-10T23:00:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-503B",
+        "geo": "Sylhet",
+        "success": false
+      }
+    },
+    {
+      "test_id": "T32",
+      "focus": "Third failed login customer 2",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 32,
+        "type": "LOGIN",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-503B",
+        "geo": "Sylhet",
+        "success": false
+      }
+    },
+    {
+      "test_id": "T33",
+      "focus": "Transfer after failed logins and SIM swap",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 33,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:04:00+06:00",
+        "received_at": "2026-12-10T23:04:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 18000,
+        "rail": "BEFTN",
+        "device_id": "D-503B",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-904",
+          "bank": "City Bank",
+          "name": "Fresh Payee",
+          "first_seen": null
+        },
+        "memo": ""
+      }
+    },
+    {
+      "test_id": "T34",
+      "focus": "Analyst verdict LEGIT for earlier held transfer seq 10",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 34,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-10T23:06:00+06:00",
+        "received_at": "2026-12-10T23:06:00+06:00",
+        "ref_seq": 10,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "T35",
+      "focus": "Analyst verdict FRAUD for held transfer seq 30",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 35,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-10T23:08:00+06:00",
+        "received_at": "2026-12-10T23:08:00+06:00",
+        "ref_seq": 30,
+        "verdict": "FRAUD"
+      }
+    },
+    {
+      "test_id": "T36",
+      "focus": "New transfer to confirmed-fraud payee candidate",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 36,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:10:00+06:00",
+        "received_at": "2026-12-10T23:10:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 9000,
+        "rail": "NPSB",
+        "device_id": "D-503B",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-903",
+          "bank": "Dutch-Bangla Bank",
+          "name": "Unknown Recipient",
+          "first_seen": null
+        },
+        "memo": "follow up"
+      }
+    },
+    {
+      "test_id": "T37",
+      "focus": "RULES_UPDATE removes all active rules",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 37,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-10T23:12:00+06:00",
+        "received_at": "2026-12-10T23:12:00+06:00",
+        "rules": {
+          "version": "PRACTICE-CLEAR",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": []
+        }
+      }
+    },
+    {
+      "test_id": "T38",
+      "focus": "Money-out under default APPROVE",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 38,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:14:00+06:00",
+        "received_at": "2026-12-10T23:14:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 10000,
+        "rail": "NPSB",
+        "device_id": "D-502",
+        "geo": "Chattogram",
+        "counterparty": {
+          "account_id": "X-905",
+          "bank": "Prime Bank",
+          "name": "Regular Payee",
+          "first_seen": "2026-10-01"
+        },
+        "memo": "rent"
+      }
+    },
+    {
+      "test_id": "T39",
+      "focus": "Small bill payment after rule reset",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 39,
+        "type": "BILL_PAY",
+        "ts": "2026-12-10T23:16:00+06:00",
+        "received_at": "2026-12-10T23:16:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 900,
+        "biller_category": "WATER"
+      }
+    },
+    {
+      "test_id": "T40",
+      "focus": "Card payment after rule reset",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 40,
+        "type": "CARD_TXN",
+        "ts": "2026-12-10T23:18:00+06:00",
+        "received_at": "2026-12-10T23:18:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 700,
+        "card_id": "CARD-501",
+        "merchant": {
+          "id": "M-04",
+          "category": "PHARMACY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "T41",
+      "focus": "Second salary credit",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 41,
+        "type": "SALARY_CREDIT",
+        "ts": "2026-12-10T23:20:00+06:00",
+        "received_at": "2026-12-10T23:20:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 40000,
+        "source": "Delta Manufacturing"
+      }
+    },
+    {
+      "test_id": "T42",
+      "focus": "Second remittance credit",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 42,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-10T23:22:00+06:00",
+        "received_at": "2026-12-10T23:22:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 12000,
+        "source_country": "Malaysia"
+      }
+    },
+    {
+      "test_id": "T43",
+      "focus": "Transfer at larger amount",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 43,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:24:00+06:00",
+        "received_at": "2026-12-10T23:24:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 60000,
+        "rail": "RTGS",
+        "device_id": "D-502",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-906",
+          "bank": "Eastern Bank",
+          "name": "Large Transfer Payee",
+          "first_seen": null
+        },
+        "memo": "business"
+      }
+    },
+    {
+      "test_id": "T44",
+      "focus": "Cashout at larger amount",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 44,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:26:00+06:00",
+        "received_at": "2026-12-10T23:26:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 30000,
+        "agent_id": "AG-04",
+        "geo": "Dhaka",
+        "memo": "business cash"
+      }
+    },
+    {
+      "test_id": "T45",
+      "focus": "Beneficiary add to a second payee",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 45,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-10T23:28:00+06:00",
+        "received_at": "2026-12-10T23:28:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "beneficiary": {
+          "account_id": "X-907",
+          "bank": "Islami Bank",
+          "name": "New Supplier"
+        }
+      }
+    },
+    {
+      "test_id": "T46",
+      "focus": "Transfer to newly added beneficiary",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 46,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:30:00+06:00",
+        "received_at": "2026-12-10T23:30:00+06:00",
+        "customer": {
+          "id": "C-501",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1200,
+          "last_active_days": 2,
+          "avg_monthly_out": 40000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-501",
+        "amount": 4500,
+        "rail": "BEFTN",
+        "device_id": "D-502",
+        "geo": "Chattogram",
+        "counterparty": {
+          "account_id": "X-907",
+          "bank": "Islami Bank",
+          "name": "New Supplier",
+          "first_seen": null
+        },
+        "memo": "supplier"
+      }
+    },
+    {
+      "test_id": "T47",
+      "focus": "Customer 2 login success after reset",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 47,
+        "type": "LOGIN",
+        "ts": "2026-12-10T23:32:00+06:00",
+        "received_at": "2026-12-10T23:32:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-503B",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "T48",
+      "focus": "Customer 2 final bill payment",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 48,
+        "type": "BILL_PAY",
+        "ts": "2026-12-10T23:34:00+06:00",
+        "received_at": "2026-12-10T23:34:00+06:00",
+        "customer": {
+          "id": "C-502",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 2100,
+        "biller_category": "ELECTRICITY"
+      }
+    },
+    {
+      "test_id": "T49",
+      "focus": "Final rule replacement to empty ruleset",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 49,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-10T23:36:00+06:00",
+        "received_at": "2026-12-10T23:36:00+06:00",
+        "rules": {
+          "version": "PRACTICE-FINAL",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": []
+        }
+      }
+    },
+    {
+      "test_id": "T50",
+      "focus": "Session close; lifecycle and isolation boundary",
+      "event": {
+        "session_id": "PRACTICE-50",
+        "seq": 50,
+        "type": "SESSION_END",
+        "ts": "2026-12-10T23:38:00+06:00",
+        "received_at": "2026-12-10T23:38:00+06:00"
+      }
+    }
+  ]
+}

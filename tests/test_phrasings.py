@@ -166,6 +166,14 @@ CASES = [
      L("event.customer.home_geo", "eq", "Rajshahi"), None),
     ("If the event's location is \"Dhaka\", hold it with no fraud reason and keep checking the rest.",
      L("event.geo", "eq", "Dhaka"), None),
+    ("If the amount is 20000 Taka or more and the event happened outside the customer's home city or district, then decline it as dormant reactivation and freeze the account, and don't check any further rules.",
+     {"all": [L("event.amount", "gte", 20000), L("txn.geo_is_home", "eq", False)]}, ("DECLINE", "DORMANT_REACTIVATION", True, True)),
+    ("If the event is outside the customer's home city or district and the amount is 15000 Taka or more, hold it with no fraud reason and keep checking the rest.",
+     {"all": [L("txn.geo_is_home", "eq", False), L("event.amount", "gte", 15000)]}, None),
+    ("If the merchant country is not equal to the string \"BD\" and the card payment is online, then hold it for the analysts as card testing, and keep checking the rest.",
+     {"all": [L("event.merchant.country", "neq", "BD"), L("event.entry_mode", "eq", "ONLINE")]}, None),
+    ("If this account has already made 2 or more MFS cash-outs in the 60 minutes before this event, hold it as mule activity and keep checking the rest.",
+     L("f.cash_count_60m", "gte", 2), None),
 ]
 
 
