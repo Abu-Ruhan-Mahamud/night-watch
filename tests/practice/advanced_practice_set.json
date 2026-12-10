@@ -1,0 +1,972 @@
+{
+  "format": "night-watch-practice-suite",
+  "version": 1,
+  "description": "Advanced synthetic multi-event cases for validating rule history, live updates, mule behavior, ledger effects, and card testing. Not an official grader fixture.",
+  "runner_contract": {
+    "event_payload_field": "event",
+    "expected_status_field": "expected.status",
+    "expected_body_field": "expected.body",
+    "delivery_schedule": "Run serial groups one at a time. Send all requests in a parallel group concurrently, then wait for every response before continuing.",
+    "comparison": "Compare HTTP status and graded JSON fields, preserving array order. JSON object key order is irrelevant. Explanation strings are illustrative and are not scored."
+  },
+  "cases": [
+    {
+      "id": "account-takeover-beneficiary-fraud",
+      "description": "A customer has failed logins, a recent SIM swap, and a newly added payee. A hold is later ruled FRAUD; a rules update then blocks the confirmed-fraud payee. Incoming salary still credits the frozen source account.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "login-1", "login-2", "sim-swap", "add-beneficiary", "first-transfer", "fraud-verdict", "rules-update", "repeat-transfer", "salary-credit", "frozen-transfer", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T18:00:00+06:00",
+            "received_at": "2026-12-10T18:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T18:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-801", "customer_id": "C-801", "balance": 100000 }
+              ],
+              "rules": {
+                "version": "ATO-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-BEN-01",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If this is a transfer to a payee this customer has never paid before, the customer added this payee as a beneficiary 60 minutes ago or less, and the amount is 10000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "login-1",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 2,
+            "type": "LOGIN",
+            "ts": "2026-12-10T18:20:00+06:00",
+            "received_at": "2026-12-10T18:20:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-801",
+            "geo": "Dhaka",
+            "success": false
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "login-2",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 3,
+            "type": "LOGIN",
+            "ts": "2026-12-10T18:22:00+06:00",
+            "received_at": "2026-12-10T18:22:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-801",
+            "geo": "Dhaka",
+            "success": false
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "sim-swap",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 4,
+            "type": "SIM_SWAP",
+            "ts": "2026-12-10T18:25:00+06:00",
+            "received_at": "2026-12-10T18:25:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "add-beneficiary",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 5,
+            "type": "BENEFICIARY_ADD",
+            "ts": "2026-12-10T18:30:00+06:00",
+            "received_at": "2026-12-10T18:30:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "beneficiary": {
+              "account_id": "X-801",
+              "bank": "Practice Bank",
+              "name": "New Wedding Vendor"
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "first-transfer",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 6,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T18:37:00+06:00",
+            "received_at": "2026-12-10T18:37:02+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-801",
+            "amount": 25000,
+            "rail": "NPSB",
+            "device_id": "D-801",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-801",
+              "bank": "Practice Bank",
+              "name": "New Wedding Vendor",
+              "first_seen": null
+            },
+            "memo": "advance payment"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "HOLD",
+              "reason_codes": ["SOCIAL_ENGINEERING_SCAM"],
+              "matched_rules": ["R-BEN-01"],
+              "actions": [],
+              "balance_after": 75000,
+              "facts": {
+                "counterparty.is_new": true,
+                "counterparty.mins_since_beneficiary_add": 7
+              },
+              "explanation": "HOLD by R-BEN-01 (SOCIAL_ENGINEERING_SCAM); new payee was added as a beneficiary 7 minutes ago."
+            }
+          }
+        },
+        {
+          "id": "fraud-verdict",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 7,
+            "type": "ANALYST_VERDICT",
+            "ts": "2026-12-10T18:45:00+06:00",
+            "received_at": "2026-12-10T18:45:01+06:00",
+            "ref_seq": 6,
+            "verdict": "FRAUD"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "rules-update",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 8,
+            "type": "RULES_UPDATE",
+            "ts": "2026-12-10T18:46:00+06:00",
+            "received_at": "2026-12-10T18:46:01+06:00",
+            "rules": {
+              "version": "ATO-2",
+              "default": { "decision": "APPROVE", "reason": "NONE" },
+              "rules": [
+                {
+                  "id": "R-MULE-01",
+                  "priority": 10,
+                  "enabled": true,
+                  "text": "If the bank's analysts have confirmed this payee as a fraudster, decline it as mule activity, freeze the account, and don't check any further rules."
+                }
+              ]
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "repeat-transfer",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 9,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T18:47:00+06:00",
+            "received_at": "2026-12-10T18:47:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-801",
+            "amount": 5000,
+            "rail": "NPSB",
+            "device_id": "D-801",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-801",
+              "bank": "Practice Bank",
+              "name": "New Wedding Vendor",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["MULE_ACTIVITY"],
+              "matched_rules": ["R-MULE-01"],
+              "actions": [{ "type": "FREEZE", "account_id": "A-801" }],
+              "balance_after": 100000,
+              "facts": { "counterparty.confirmed_fraud": true },
+              "explanation": "DECLINE by R-MULE-01 (MULE_ACTIVITY); account A-801 frozen."
+            }
+          }
+        },
+        {
+          "id": "salary-credit",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 10,
+            "type": "SALARY_CREDIT",
+            "ts": "2026-12-10T18:50:00+06:00",
+            "received_at": "2026-12-10T18:50:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-801",
+            "amount": 20000,
+            "source": "Employer"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 120000,
+              "explanation": "APPROVE: incoming salary credit of 20000 Taka."
+            }
+          }
+        },
+        {
+          "id": "frozen-transfer",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 11,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T18:51:00+06:00",
+            "received_at": "2026-12-10T18:51:01+06:00",
+            "customer": {
+              "id": "C-801",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 45000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-801",
+            "amount": 1000,
+            "rail": "NPSB",
+            "device_id": "D-801",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-802",
+              "bank": "Practice Bank",
+              "name": "Unrelated Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["ACCOUNT_FROZEN"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 120000,
+              "facts": {},
+              "explanation": "DECLINE because account A-801 is frozen."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "ADV-ATO-01",
+            "seq": 12,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T18:52:00+06:00",
+            "received_at": "2026-12-10T18:52:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mule-funnel-internal-settlement",
+      "description": "Three distinct source accounts send to one internal payee. The current transfer is counted by f.senders_15m; a FRAUD verdict marks the payee, and a live rules update blocks future payments to it.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "sender-1", "sender-2", "sender-3-hold", "fraud-verdict", "rules-update", "confirmed-fraud-transfer", "credit-frozen-sender", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T21:00:00+06:00",
+            "received_at": "2026-12-10T21:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T21:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-811", "customer_id": "C-811", "balance": 10000 },
+                { "account_id": "A-812", "customer_id": "C-812", "balance": 10000 },
+                { "account_id": "A-813", "customer_id": "C-813", "balance": 0 },
+                { "account_id": "A-814", "customer_id": "C-814", "balance": 10000 }
+              ],
+              "rules": {
+                "version": "MULE-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-MULE-SENDERS",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If 3 or more different customer accounts sent a transfer to this payee in the 15 minutes before this one, counting this transfer, hold it for the analysts as mule activity, and keep checking the rest."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "sender-1",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 2,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T21:10:00+06:00",
+            "received_at": "2026-12-10T21:10:01+06:00",
+            "customer": {
+              "id": "C-811",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 1800,
+              "last_active_days": 1,
+              "avg_monthly_out": 80000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-811",
+            "amount": 2000,
+            "rail": "INTERNAL",
+            "device_id": "D-811",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "A-813",
+              "bank": "Byte City Bank",
+              "name": "Collection Account",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 8000,
+              "facts": { "f.senders_15m": 1 },
+              "explanation": "APPROVE by default (NONE); one distinct sender in the 15-minute window."
+            }
+          }
+        },
+        {
+          "id": "sender-2",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 3,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T21:11:00+06:00",
+            "received_at": "2026-12-10T21:11:01+06:00",
+            "customer": {
+              "id": "C-812",
+              "segment": "BUSINESS",
+              "age_band": "26-35",
+              "account_age_days": 700,
+              "last_active_days": 2,
+              "avg_monthly_out": 50000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-812",
+            "amount": 2000,
+            "rail": "INTERNAL",
+            "device_id": "D-812",
+            "geo": "Rajshahi",
+            "counterparty": {
+              "account_id": "A-813",
+              "bank": "Byte City Bank",
+              "name": "Collection Account",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 8000,
+              "facts": { "f.senders_15m": 2 },
+              "explanation": "APPROVE by default (NONE); two distinct senders in the 15-minute window."
+            }
+          }
+        },
+        {
+          "id": "sender-3-hold",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 4,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T21:12:00+06:00",
+            "received_at": "2026-12-10T21:12:01+06:00",
+            "customer": {
+              "id": "C-814",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 1100,
+              "last_active_days": 1,
+              "avg_monthly_out": 60000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-814",
+            "amount": 1000,
+            "rail": "INTERNAL",
+            "device_id": "D-814",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "A-813",
+              "bank": "Byte City Bank",
+              "name": "Collection Account",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "HOLD",
+              "reason_codes": ["MULE_ACTIVITY"],
+              "matched_rules": ["R-MULE-SENDERS"],
+              "actions": [],
+              "balance_after": 9000,
+              "facts": { "f.senders_15m": 3 },
+              "explanation": "HOLD by R-MULE-SENDERS (MULE_ACTIVITY); three distinct senders are in the window."
+            }
+          }
+        },
+        {
+          "id": "fraud-verdict",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 5,
+            "type": "ANALYST_VERDICT",
+            "ts": "2026-12-10T21:14:00+06:00",
+            "received_at": "2026-12-10T21:14:01+06:00",
+            "ref_seq": 4,
+            "verdict": "FRAUD"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "rules-update",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 6,
+            "type": "RULES_UPDATE",
+            "ts": "2026-12-10T21:15:00+06:00",
+            "received_at": "2026-12-10T21:15:01+06:00",
+            "rules": {
+              "version": "MULE-2",
+              "default": { "decision": "APPROVE", "reason": "NONE" },
+              "rules": [
+                {
+                  "id": "R-CONFIRMED-PAYEE",
+                  "priority": 10,
+                  "enabled": true,
+                  "text": "If the bank's analysts have confirmed this payee as a fraudster, decline it as mule activity, freeze the account, and don't check any further rules."
+                }
+              ]
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "confirmed-fraud-transfer",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 7,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T21:16:00+06:00",
+            "received_at": "2026-12-10T21:16:01+06:00",
+            "customer": {
+              "id": "C-811",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 1800,
+              "last_active_days": 1,
+              "avg_monthly_out": 80000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-811",
+            "amount": 500,
+            "rail": "INTERNAL",
+            "device_id": "D-811",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "A-813",
+              "bank": "Byte City Bank",
+              "name": "Collection Account",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["MULE_ACTIVITY"],
+              "matched_rules": ["R-CONFIRMED-PAYEE"],
+              "actions": [{ "type": "FREEZE", "account_id": "A-811" }],
+              "balance_after": 8000,
+              "facts": { "counterparty.confirmed_fraud": true },
+              "explanation": "DECLINE by R-CONFIRMED-PAYEE (MULE_ACTIVITY); account A-811 frozen."
+            }
+          }
+        },
+        {
+          "id": "credit-frozen-sender",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 8,
+            "type": "SALARY_CREDIT",
+            "ts": "2026-12-10T21:18:00+06:00",
+            "received_at": "2026-12-10T21:18:01+06:00",
+            "customer": {
+              "id": "C-811",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 1800,
+              "last_active_days": 1,
+              "avg_monthly_out": 80000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-811",
+            "amount": 500,
+            "source": "Employer"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 8500,
+              "explanation": "APPROVE: incoming salary credit of 500 Taka."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "ADV-MULE-01",
+            "seq": 9,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T21:20:00+06:00",
+            "received_at": "2026-12-10T21:20:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "card-testing-burst",
+      "description": "A shared card produces three small transactions in a short window, then a larger attempt. The feature excludes the current transaction from its count.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "small-1", "small-2", "small-3", "larger-attempt", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "ADV-CARD-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T22:00:00+06:00",
+            "received_at": "2026-12-10T22:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T22:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-821", "customer_id": "C-821", "balance": 20000 }
+              ],
+              "rules": {
+                "version": "CARD-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-CARD-TEST",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If this is a card payment and the number of earlier card payments on this same card with an amount of 100 Taka or less in the 10 minutes before this one is 3 or more, decline it as card testing and keep checking the rest."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "small-1",
+          "event": {
+            "session_id": "ADV-CARD-01",
+            "seq": 2,
+            "type": "CARD_TXN",
+            "ts": "2026-12-10T22:01:00+06:00",
+            "received_at": "2026-12-10T22:01:01+06:00",
+            "customer": {
+              "id": "C-821",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-821",
+            "amount": 50,
+            "card_id": "CARD-821",
+            "merchant": {
+              "id": "M-821-A",
+              "category": "GROCERY",
+              "country": "BD"
+            },
+            "entry_mode": "ONLINE"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 19950,
+              "facts": { "f.small_card_10m": 0 },
+              "explanation": "APPROVE by default (NONE); no earlier small card payments."
+            }
+          }
+        },
+        {
+          "id": "small-2",
+          "event": {
+            "session_id": "ADV-CARD-01",
+            "seq": 3,
+            "type": "CARD_TXN",
+            "ts": "2026-12-10T22:02:00+06:00",
+            "received_at": "2026-12-10T22:02:01+06:00",
+            "customer": {
+              "id": "C-821",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-821",
+            "amount": 70,
+            "card_id": "CARD-821",
+            "merchant": {
+              "id": "M-821-B",
+              "category": "GROCERY",
+              "country": "BD"
+            },
+            "entry_mode": "ONLINE"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 19880,
+              "facts": { "f.small_card_10m": 1 },
+              "explanation": "APPROVE by default (NONE); one earlier small card payment."
+            }
+          }
+        },
+        {
+          "id": "small-3",
+          "event": {
+            "session_id": "ADV-CARD-01",
+            "seq": 4,
+            "type": "CARD_TXN",
+            "ts": "2026-12-10T22:03:00+06:00",
+            "received_at": "2026-12-10T22:03:01+06:00",
+            "customer": {
+              "id": "C-821",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-821",
+            "amount": 90,
+            "card_id": "CARD-821",
+            "merchant": {
+              "id": "M-821-C",
+              "category": "GROCERY",
+              "country": "BD"
+            },
+            "entry_mode": "ONLINE"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 19790,
+              "facts": { "f.small_card_10m": 2 },
+              "explanation": "APPROVE by default (NONE); two earlier small card payments."
+            }
+          }
+        },
+        {
+          "id": "larger-attempt",
+          "event": {
+            "session_id": "ADV-CARD-01",
+            "seq": 5,
+            "type": "CARD_TXN",
+            "ts": "2026-12-10T22:04:00+06:00",
+            "received_at": "2026-12-10T22:04:01+06:00",
+            "customer": {
+              "id": "C-821",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-821",
+            "amount": 5000,
+            "card_id": "CARD-821",
+            "merchant": {
+              "id": "M-821-D",
+              "category": "ELECTRONICS",
+              "country": "BD"
+            },
+            "entry_mode": "ONLINE"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["CARD_TESTING"],
+              "matched_rules": ["R-CARD-TEST"],
+              "actions": [],
+              "balance_after": 19790,
+              "facts": { "f.small_card_10m": 3 },
+              "explanation": "DECLINE by R-CARD-TEST (CARD_TESTING); three earlier small transactions were made on this card."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "ADV-CARD-01",
+            "seq": 6,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T22:05:00+06:00",
+            "received_at": "2026-12-10T22:05:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

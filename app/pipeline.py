@@ -51,7 +51,7 @@ async def process(s, ev):
             s.ledger.credit(ev["account_id"], ev["amount"])
             bal = s.ledger.balance(ev["account_id"])
             return 200, {"decision": "APPROVE", "reason_codes": ["NONE"], "matched_rules": [], "actions": [],
-                         "balance_after": bal, "facts": {},
+                         "balance_after": bal,
                          "explanation": f"Money coming in: credited {ev['amount']} Taka; no rules are run."}
         if t in MONEY_OUT:
             return 200, _money_out(s, ev)

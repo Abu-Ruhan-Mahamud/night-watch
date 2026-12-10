@@ -1,0 +1,1312 @@
+{
+  "format": "night-watch-practice-suite",
+  "version": 1,
+  "description": "Local synthetic API test cases for a Night Watch implementation. This is not an official grader fixture.",
+  "runner_contract": {
+    "event_payload_field": "event",
+    "expected_status_field": "expected.status",
+    "expected_body_field": "expected.body",
+    "delivery_schedule": "Run serial groups one at a time. Send all requests in a parallel group concurrently, then wait for all responses before continuing.",
+    "comparison": "Compare HTTP status and JSON fields/array order. JSON object key order is irrelevant. Explanation strings are included for completeness but are not scored."
+  },
+  "cases": [
+    {
+      "id": "history-update-out-of-order",
+      "description": "Compiles paraphrased rules, sends sequence 4 before 3, and checks that a new rule reads pre-update login/SIM history.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "login-1"] },
+        { "mode": "parallel", "request_ids": ["sim-swap-seq4", "login-2-seq3"] },
+        { "mode": "serial", "request_ids": ["rules-update", "held-transfer", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T22:30:00+06:00",
+            "received_at": "2026-12-10T22:30:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T22:30:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-701", "customer_id": "C-701", "balance": 50000 }
+              ],
+              "rules": {
+                "version": "P1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-ATO-02",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, and on top of both of those either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "login-1",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 2,
+            "type": "LOGIN",
+            "ts": "2026-12-10T22:40:00+06:00",
+            "received_at": "2026-12-10T22:40:02+06:00",
+            "customer": {
+              "id": "C-701",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1460,
+              "last_active_days": 1,
+              "avg_monthly_out": 30000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-701",
+            "geo": "Dhaka",
+            "success": false
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "login-2-seq3",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 3,
+            "type": "LOGIN",
+            "ts": "2026-12-10T23:03:00+06:00",
+            "received_at": "2026-12-10T23:05:04+06:00",
+            "customer": {
+              "id": "C-701",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1460,
+              "last_active_days": 1,
+              "avg_monthly_out": 30000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-701",
+            "geo": "Dhaka",
+            "success": false
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "sim-swap-seq4",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 4,
+            "type": "SIM_SWAP",
+            "ts": "2026-12-10T23:05:00+06:00",
+            "received_at": "2026-12-10T23:05:04+06:00",
+            "customer": {
+              "id": "C-701",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1460,
+              "last_active_days": 1,
+              "avg_monthly_out": 30000,
+              "home_geo": "Rajshahi"
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "rules-update",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 5,
+            "type": "RULES_UPDATE",
+            "ts": "2026-12-10T23:10:00+06:00",
+            "received_at": "2026-12-10T23:10:00+06:00",
+            "rules": {
+              "version": "P2",
+              "default": { "decision": "APPROVE", "reason": "NONE" },
+              "rules": [
+                {
+                  "id": "R-ATO-02",
+                  "priority": 10,
+                  "enabled": true,
+                  "text": "Decline it as an account takeover and freeze the account when three things come together: the customer's latest SIM swap was 60 minutes ago or less, it's a transfer to a payee this customer has never paid before, and either the amount is at least 50000 Taka or this account already made at least 1 outgoing payment (a transfer, MFS cash-out, card payment or bill payment) in the 10 minutes before this one. Once that matches, don't check any further rules."
+                },
+                {
+                  "id": "R-ATO-03",
+                  "priority": 20,
+                  "enabled": true,
+                  "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest."
+                }
+              ]
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "held-transfer",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 6,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T23:20:00+06:00",
+            "received_at": "2026-12-10T23:20:03+06:00",
+            "customer": {
+              "id": "C-701",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 1460,
+              "last_active_days": 1,
+              "avg_monthly_out": 30000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-701",
+            "amount": 15000,
+            "rail": "NPSB",
+            "device_id": "D-701",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-701",
+              "bank": "Eastern Bank",
+              "name": "Practice Payee",
+              "first_seen": null
+            },
+            "memo": "practice transfer"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "HOLD",
+              "reason_codes": ["ACCOUNT_TAKEOVER"],
+              "matched_rules": ["R-ATO-03"],
+              "actions": [],
+              "balance_after": 35000,
+              "facts": {
+                "f.mins_since_sim_swap": 15,
+                "counterparty.is_new": true,
+                "f.out_count_10m": 0,
+                "f.failed_logins_45m": 2
+              },
+              "explanation": "HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=15, counterparty.is_new=true, f.out_count_10m=0, f.failed_logins_45m=2."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-HISTORY-01",
+            "seq": 7,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T23:30:00+06:00",
+            "received_at": "2026-12-10T23:30:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-capacity",
+      "description": "Tests reservation accounting and per-Dhaka-hour hold-capacity overflow.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "hold-1", "hold-cap-exceeded", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-CAPACITY-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T23:00:00+06:00",
+            "received_at": "2026-12-10T23:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T23:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 1,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-702", "customer_id": "C-702", "balance": 50000 }
+              ],
+              "rules": {
+                "version": "CAP-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-HOLD-01",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If the amount is 10000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "hold-1",
+          "event": {
+            "session_id": "PRACTICE-CAPACITY-01",
+            "seq": 2,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T23:10:00+06:00",
+            "received_at": "2026-12-10T23:10:01+06:00",
+            "customer": {
+              "id": "C-702",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 900,
+              "last_active_days": 2,
+              "avg_monthly_out": 40000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-702",
+            "amount": 12000,
+            "rail": "NPSB",
+            "device_id": "D-702",
+            "geo": "Rajshahi",
+            "counterparty": {
+              "account_id": "X-702-A",
+              "bank": "Practice Bank",
+              "name": "First Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "HOLD",
+              "reason_codes": ["MULE_ACTIVITY"],
+              "matched_rules": ["R-HOLD-01"],
+              "actions": [],
+              "balance_after": 38000,
+              "facts": {},
+              "explanation": "HOLD by R-HOLD-01 (MULE_ACTIVITY)."
+            }
+          }
+        },
+        {
+          "id": "hold-cap-exceeded",
+          "event": {
+            "session_id": "PRACTICE-CAPACITY-01",
+            "seq": 3,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T23:20:00+06:00",
+            "received_at": "2026-12-10T23:20:01+06:00",
+            "customer": {
+              "id": "C-702",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 900,
+              "last_active_days": 2,
+              "avg_monthly_out": 40000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-702",
+            "amount": 11000,
+            "rail": "BEFTN",
+            "device_id": "D-702",
+            "geo": "Rajshahi",
+            "counterparty": {
+              "account_id": "X-702-B",
+              "bank": "Practice Bank",
+              "name": "Second Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["HOLD_CAPACITY_EXCEEDED"],
+              "matched_rules": ["R-HOLD-01"],
+              "actions": [],
+              "balance_after": 27000,
+              "facts": {},
+              "explanation": "APPROVE because the analyst hold capacity was exceeded; matched R-HOLD-01."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-CAPACITY-01",
+            "seq": 4,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T23:30:00+06:00",
+            "received_at": "2026-12-10T23:30:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeze-and-incoming-credit",
+      "description": "Tests rule-triggered freeze, frozen-account declines, and the rule that incoming credits still post.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "freeze-card", "frozen-bill", "salary-credit", "frozen-transfer", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-FREEZE-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T20:00:00+06:00",
+            "received_at": "2026-12-10T20:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T20:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 3,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-703", "customer_id": "C-703", "balance": 30000 }
+              ],
+              "rules": {
+                "version": "FRZ-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-FREEZE-01",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If the amount is 20000 Taka or more, decline it as an account takeover, freeze the account, and don't check any further rules."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "freeze-card",
+          "event": {
+            "session_id": "PRACTICE-FREEZE-01",
+            "seq": 2,
+            "type": "CARD_TXN",
+            "ts": "2026-12-10T20:10:00+06:00",
+            "received_at": "2026-12-10T20:10:01+06:00",
+            "customer": {
+              "id": "C-703",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 800,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-703",
+            "amount": 20000,
+            "card_id": "CARD-703",
+            "merchant": {
+              "id": "M-703",
+              "category": "GROCERY",
+              "country": "BD"
+            },
+            "entry_mode": "ONLINE"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["ACCOUNT_TAKEOVER"],
+              "matched_rules": ["R-FREEZE-01"],
+              "actions": [{ "type": "FREEZE", "account_id": "A-703" }],
+              "balance_after": 30000,
+              "facts": {},
+              "explanation": "DECLINE by R-FREEZE-01 (ACCOUNT_TAKEOVER); account A-703 frozen."
+            }
+          }
+        },
+        {
+          "id": "frozen-bill",
+          "event": {
+            "session_id": "PRACTICE-FREEZE-01",
+            "seq": 3,
+            "type": "BILL_PAY",
+            "ts": "2026-12-10T20:11:00+06:00",
+            "received_at": "2026-12-10T20:11:01+06:00",
+            "customer": {
+              "id": "C-703",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 800,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-703",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["ACCOUNT_FROZEN"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 30000,
+              "facts": {},
+              "explanation": "DECLINE because account A-703 is frozen."
+            }
+          }
+        },
+        {
+          "id": "salary-credit",
+          "event": {
+            "session_id": "PRACTICE-FREEZE-01",
+            "seq": 4,
+            "type": "SALARY_CREDIT",
+            "ts": "2026-12-10T20:12:00+06:00",
+            "received_at": "2026-12-10T20:12:01+06:00",
+            "customer": {
+              "id": "C-703",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 800,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-703",
+            "amount": 5000,
+            "source": "Employer"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 35000,
+              "explanation": "APPROVE: incoming salary credit of 5000 Taka."
+            }
+          }
+        },
+        {
+          "id": "frozen-transfer",
+          "event": {
+            "session_id": "PRACTICE-FREEZE-01",
+            "seq": 5,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T20:13:00+06:00",
+            "received_at": "2026-12-10T20:13:01+06:00",
+            "customer": {
+              "id": "C-703",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 800,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-703",
+            "amount": 1000,
+            "rail": "NPSB",
+            "device_id": "D-703",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-703",
+              "bank": "Practice Bank",
+              "name": "Practice Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["ACCOUNT_FROZEN"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 35000,
+              "facts": {},
+              "explanation": "DECLINE because account A-703 is frozen."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-FREEZE-01",
+            "seq": 6,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T20:14:00+06:00",
+            "received_at": "2026-12-10T20:14:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "internal-transfer-legit-verdict",
+      "description": "Tests that an INTERNAL hold reserves the sender's funds and credits the receiver only after a LEGIT verdict.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "internal-hold", "legit-verdict", "receiver-spend", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-INTERNAL-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T21:00:00+06:00",
+            "received_at": "2026-12-10T21:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T21:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-704-A", "customer_id": "C-704-A", "balance": 30000 },
+                { "account_id": "A-704-B", "customer_id": "C-704-B", "balance": 5000 }
+              ],
+              "rules": {
+                "version": "INT-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": [
+                  {
+                    "id": "R-HOLD-INT",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If the amount is 10000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "internal-hold",
+          "event": {
+            "session_id": "PRACTICE-INTERNAL-01",
+            "seq": 2,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T21:10:00+06:00",
+            "received_at": "2026-12-10T21:10:01+06:00",
+            "customer": {
+              "id": "C-704-A",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 50000,
+              "home_geo": "Rajshahi"
+            },
+            "account_id": "A-704-A",
+            "amount": 12000,
+            "rail": "INTERNAL",
+            "device_id": "D-704-A",
+            "geo": "Rajshahi",
+            "counterparty": {
+              "account_id": "A-704-B",
+              "bank": "Byte City Bank",
+              "name": "Practice Receiver",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "HOLD",
+              "reason_codes": ["MULE_ACTIVITY"],
+              "matched_rules": ["R-HOLD-INT"],
+              "actions": [],
+              "balance_after": 18000,
+              "facts": {},
+              "explanation": "HOLD by R-HOLD-INT (MULE_ACTIVITY)."
+            }
+          }
+        },
+        {
+          "id": "legit-verdict",
+          "event": {
+            "session_id": "PRACTICE-INTERNAL-01",
+            "seq": 3,
+            "type": "ANALYST_VERDICT",
+            "ts": "2026-12-10T21:20:00+06:00",
+            "received_at": "2026-12-10T21:20:01+06:00",
+            "ref_seq": 2,
+            "verdict": "LEGIT"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "receiver-spend",
+          "event": {
+            "session_id": "PRACTICE-INTERNAL-01",
+            "seq": 4,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T21:30:00+06:00",
+            "received_at": "2026-12-10T21:30:01+06:00",
+            "customer": {
+              "id": "C-704-B",
+              "segment": "BUSINESS",
+              "age_band": "36-45",
+              "account_age_days": 1200,
+              "last_active_days": 1,
+              "avg_monthly_out": 30000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-704-B",
+            "amount": 2000,
+            "rail": "NPSB",
+            "device_id": "D-704-B",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-704",
+              "bank": "Practice Bank",
+              "name": "External Receiver",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 15000,
+              "facts": {},
+              "explanation": "APPROVE by default (NONE)."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-INTERNAL-01",
+            "seq": 5,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T21:40:00+06:00",
+            "received_at": "2026-12-10T21:40:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "validation-and-idempotency",
+      "description": "Checks invalid input does not consume a sequence, exact duplicate replay, and payload mismatch.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start", "invalid-login", "valid-login", "duplicate-login", "mismatched-login", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-IDEMPOTENCY-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T19:00:00+06:00",
+            "received_at": "2026-12-10T19:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T19:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 2,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-705", "customer_id": "C-705", "balance": 1000 }
+              ],
+              "rules": {
+                "version": "IDEM-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": []
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "invalid-login",
+          "event": {
+            "session_id": "PRACTICE-IDEMPOTENCY-01",
+            "seq": 2,
+            "type": "LOGIN",
+            "ts": "2026-12-10T19:10:00+06:00",
+            "received_at": "2026-12-10T19:10:01+06:00",
+            "customer": {
+              "id": "C-705",
+              "segment": "STUDENT",
+              "age_band": "18-25",
+              "account_age_days": 180,
+              "last_active_days": 1,
+              "avg_monthly_out": 5000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-705",
+            "success": false
+          },
+          "expected": {
+            "status": 400,
+            "body": { "error": "MISSING_FIELD" }
+          }
+        },
+        {
+          "id": "valid-login",
+          "event": {
+            "session_id": "PRACTICE-IDEMPOTENCY-01",
+            "seq": 2,
+            "type": "LOGIN",
+            "ts": "2026-12-10T19:10:00+06:00",
+            "received_at": "2026-12-10T19:10:01+06:00",
+            "customer": {
+              "id": "C-705",
+              "segment": "STUDENT",
+              "age_band": "18-25",
+              "account_age_days": 180,
+              "last_active_days": 1,
+              "avg_monthly_out": 5000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-705",
+            "geo": "Rajshahi",
+            "success": false
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "duplicate-login",
+          "event": {
+            "session_id": "PRACTICE-IDEMPOTENCY-01",
+            "seq": 2,
+            "type": "LOGIN",
+            "ts": "2026-12-10T19:10:00+06:00",
+            "received_at": "2026-12-10T19:10:01+06:00",
+            "customer": {
+              "id": "C-705",
+              "segment": "STUDENT",
+              "age_band": "18-25",
+              "account_age_days": 180,
+              "last_active_days": 1,
+              "avg_monthly_out": 5000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-705",
+            "geo": "Rajshahi",
+            "success": false
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "mismatched-login",
+          "event": {
+            "session_id": "PRACTICE-IDEMPOTENCY-01",
+            "seq": 2,
+            "type": "LOGIN",
+            "ts": "2026-12-10T19:10:00+06:00",
+            "received_at": "2026-12-10T19:10:01+06:00",
+            "customer": {
+              "id": "C-705",
+              "segment": "STUDENT",
+              "age_band": "18-25",
+              "account_age_days": 180,
+              "last_active_days": 1,
+              "avg_monthly_out": 5000,
+              "home_geo": "Rajshahi"
+            },
+            "device_id": "D-705",
+            "geo": "Rajshahi",
+            "success": true
+          },
+          "expected": {
+            "status": 409,
+            "body": { "error": "PAYLOAD_MISMATCH" }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-IDEMPOTENCY-01",
+            "seq": 3,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T19:20:00+06:00",
+            "received_at": "2026-12-10T19:20:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-debits",
+      "description": "Two concurrent, sequence-ordered debits compete for the same balance. Exactly one can be approved.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start"] },
+        { "mode": "parallel", "request_ids": ["seq3-transfer", "seq2-transfer"] },
+        { "mode": "serial", "request_ids": ["end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-CONCURRENCY-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T18:00:00+06:00",
+            "received_at": "2026-12-10T18:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T18:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 2,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-706", "customer_id": "C-706", "balance": 5000 }
+              ],
+              "rules": {
+                "version": "CONC-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": []
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "seq2-transfer",
+          "event": {
+            "session_id": "PRACTICE-CONCURRENCY-01",
+            "seq": 2,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T18:10:00+06:00",
+            "received_at": "2026-12-10T18:10:01+06:00",
+            "customer": {
+              "id": "C-706",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 300,
+              "last_active_days": 1,
+              "avg_monthly_out": 10000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-706",
+            "amount": 3000,
+            "rail": "NPSB",
+            "device_id": "D-706",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-706-A",
+              "bank": "Practice Bank",
+              "name": "Payee A",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 2000,
+              "facts": {},
+              "explanation": "APPROVE by default (NONE)."
+            }
+          }
+        },
+        {
+          "id": "seq3-transfer",
+          "event": {
+            "session_id": "PRACTICE-CONCURRENCY-01",
+            "seq": 3,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T18:11:00+06:00",
+            "received_at": "2026-12-10T18:11:01+06:00",
+            "customer": {
+              "id": "C-706",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 300,
+              "last_active_days": 1,
+              "avg_monthly_out": 10000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-706",
+            "amount": 3000,
+            "rail": "BEFTN",
+            "device_id": "D-706",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-706-B",
+              "bank": "Practice Bank",
+              "name": "Payee B",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["INSUFFICIENT_FUNDS"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 2000,
+              "facts": {},
+              "explanation": "DECLINE because available balance 2000 is below amount 3000."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-CONCURRENCY-01",
+            "seq": 4,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T18:20:00+06:00",
+            "received_at": "2026-12-10T18:20:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-duplicate",
+      "description": "Sends the same money event twice concurrently. Both responses must be identical and the debit must happen once.",
+      "delivery_schedule": [
+        { "mode": "serial", "request_ids": ["start"] },
+        { "mode": "parallel", "request_ids": ["transfer-first-copy", "transfer-duplicate-copy"] },
+        { "mode": "serial", "request_ids": ["balance-probe", "end"] }
+      ],
+      "requests": [
+        {
+          "id": "start",
+          "event": {
+            "session_id": "PRACTICE-DUPLICATE-01",
+            "seq": 1,
+            "type": "SESSION_START",
+            "ts": "2026-12-10T17:00:00+06:00",
+            "received_at": "2026-12-10T17:00:00+06:00",
+            "config": {
+              "night_start": "2026-12-10T17:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 2,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                { "account_id": "A-707", "customer_id": "C-707", "balance": 5000 }
+              ],
+              "rules": {
+                "version": "DUP-1",
+                "default": { "decision": "APPROVE", "reason": "NONE" },
+                "rules": []
+              }
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        },
+        {
+          "id": "transfer-first-copy",
+          "event": {
+            "session_id": "PRACTICE-DUPLICATE-01",
+            "seq": 2,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T17:10:00+06:00",
+            "received_at": "2026-12-10T17:10:01+06:00",
+            "customer": {
+              "id": "C-707",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 10000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-707",
+            "amount": 1000,
+            "rail": "NPSB",
+            "device_id": "D-707",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-707",
+              "bank": "Practice Bank",
+              "name": "Repeat Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 4000,
+              "facts": {},
+              "explanation": "APPROVE by default (NONE)."
+            }
+          }
+        },
+        {
+          "id": "transfer-duplicate-copy",
+          "event": {
+            "session_id": "PRACTICE-DUPLICATE-01",
+            "seq": 2,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T17:10:00+06:00",
+            "received_at": "2026-12-10T17:10:01+06:00",
+            "customer": {
+              "id": "C-707",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 10000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-707",
+            "amount": 1000,
+            "rail": "NPSB",
+            "device_id": "D-707",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-707",
+              "bank": "Practice Bank",
+              "name": "Repeat Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "APPROVE",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 4000,
+              "facts": {},
+              "explanation": "APPROVE by default (NONE)."
+            }
+          }
+        },
+        {
+          "id": "balance-probe",
+          "event": {
+            "session_id": "PRACTICE-DUPLICATE-01",
+            "seq": 3,
+            "type": "TRANSFER",
+            "ts": "2026-12-10T17:20:00+06:00",
+            "received_at": "2026-12-10T17:20:01+06:00",
+            "customer": {
+              "id": "C-707",
+              "segment": "GENERAL",
+              "age_band": "26-35",
+              "account_age_days": 500,
+              "last_active_days": 1,
+              "avg_monthly_out": 10000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-707",
+            "amount": 4500,
+            "rail": "NPSB",
+            "device_id": "D-707",
+            "geo": "Dhaka",
+            "counterparty": {
+              "account_id": "X-708",
+              "bank": "Practice Bank",
+              "name": "Balance Probe Payee",
+              "first_seen": null
+            }
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "DECLINE",
+              "reason_codes": ["INSUFFICIENT_FUNDS"],
+              "matched_rules": [],
+              "actions": [],
+              "balance_after": 4000,
+              "facts": {},
+              "explanation": "DECLINE because available balance 4000 is below amount 4500."
+            }
+          }
+        },
+        {
+          "id": "end",
+          "event": {
+            "session_id": "PRACTICE-DUPLICATE-01",
+            "seq": 4,
+            "type": "SESSION_END",
+            "ts": "2026-12-10T17:30:00+06:00",
+            "received_at": "2026-12-10T17:30:00+06:00"
+          },
+          "expected": {
+            "status": 200,
+            "body": {
+              "decision": "ACK",
+              "reason_codes": ["NONE"],
+              "matched_rules": [],
+              "actions": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
