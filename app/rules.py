@@ -287,14 +287,14 @@ def evaluate(compiled: CompiledRuleset, get_fact, event: dict | None = None) -> 
             "freeze": False,
             "explanation_bits": [],
         }
-    # GUESS (not spelled out in the PDFs): the most severe decision among matched
-    # rules wins (DECLINE > HOLD > APPROVE); reason_codes are the reasons of all
-    # matched rules in evaluation order, without duplicates, NONE dropped when a
-    # fraud reason is present.
+    # Organizer clarification (10 Dec): the strictest decision among matched rules wins
+    # (DECLINE > HOLD > APPROVE), and reason_codes holds only the reasons of matched rules
+    # whose decision is that winning decision, in evaluation order, without duplicates.
+    # GUESS: NONE is dropped when a fraud reason is also present.
     decision = max((c["then"]["decision"] for _, c in matched), key=_SEVERITY.__getitem__)
     reasons = []
     for _, c in matched:
-        if c["then"]["reason"] not in reasons:
+        if c["then"]["decision"] == decision and c["then"]["reason"] not in reasons:
             reasons.append(c["then"]["reason"])
     if len(reasons) > 1 and "NONE" in reasons:
         reasons.remove("NONE")

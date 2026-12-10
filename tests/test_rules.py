@@ -143,7 +143,7 @@ def test_combination_of_non_stop_rules():
     rules._cache["t2"] = {"when": always, "then": {"decision": "DECLINE", "reason": "CARD_TESTING", "freeze": True}, "stop": False}
     res = rules.evaluate(rules.compile_ruleset(rs), lambda k: MISSING)
     assert res["decision"] == "DECLINE"
-    assert res["reason_codes"] == ["MULE_ACTIVITY", "CARD_TESTING"]
+    assert res["reason_codes"] == ["CARD_TESTING"]  # only the winning decision's rules
     assert res["matched_rules"] == ["A", "B"] and res["freeze"] is True
 
 
@@ -238,3 +238,22 @@ def test_fallback_undefined_concept_reads_missing():
                           "decline it as an account takeover and keep checking the rest.")
     assert got["when"]["any"][0]["fact"].startswith("unknown.")
     assert got["when"]["any"][1] == {"fact": "event.amount", "op": "gte", "value": 5}
+
+
+def test_reason_codes_from_winning_decision_only():
+    rs = {"version": "x", "default": {"decision": "APPROVE", "reason": "NONE"}, "rules": [
+        {"id": "A", "priority": 1, "enabled": True, "text": "u1"},
+        {"id": "B", "priority": 2, "enabled": True, "text": "u2"},
+        {"id": "C", "priority": 3, "enabled": True, "text": "u3"},
+        {"id": "D", "priority": 4, "enabled": True, "text": "u4"},
+    ]}
+    always = {"all": []}
+    rules._cache["u1"] = {"when": always, "then": {"decision": "HOLD", "reason": "ACCOUNT_TAKEOVER", "freeze": False}, "stop": False}
+    rules._cache["u2"] = {"when": always, "then": {"decision": "APPROVE", "reason": "NONE", "freeze": False}, "stop": False}
+    rules._cache["u3"] = {"when": always, "then": {"decision": "HOLD", "reason": "MULE_ACTIVITY", "freeze": False}, "stop": False}
+    rules._cache["u4"] = {"when": always, "then": {"decision": "HOLD", "reason": "ACCOUNT_TAKEOVER", "freeze": False}, "stop": False}
+    res = rules.evaluate(rules.compile_ruleset(rs), lambda k: MISSING)
+    assert res["decision"] == "HOLD"
+    assert res["reason_codes"] == ["ACCOUNT_TAKEOVER", "MULE_ACTIVITY"]
+    assert res["matched_rules"] == ["A", "B", "C", "D"]
+    assert res["freeze"] is False
