@@ -28,8 +28,19 @@ def post(ev):
         with urllib.request.urlopen(req, timeout=10) as r: return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read())
 
+LENIENT = "--strict" not in sys.argv
+
+
 def strip(b):
-    return {k: v for k, v in b.items() if k != "explanation"} if isinstance(b, dict) else b
+    """Drop explanation. Unless --strict: treat absent facts as {} and drop null-valued facts,
+    because some suites omit facts on money-in and omit missing facts, while the PDFs allow
+    {} / omission on money-in and require null for missing facts (§8.2)."""
+    if not isinstance(b, dict):
+        return b
+    b = {k: v for k, v in b.items() if k != "explanation"}
+    if LENIENT and "balance_after" in b:
+        b["facts"] = {k: v for k, v in (b.get("facts") or {}).items() if v is not None}
+    return b
 
 pool = ThreadPoolExecutor(32)
 total = passed = 0

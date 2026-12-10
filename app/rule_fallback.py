@@ -344,10 +344,11 @@ SUBJECTS = [
     (r"(?:latest|last|most\s+recent).{0,60}(?:transfers?/(?:mfs\s+)?cash[\s-]*outs?|transfers?\s+or\s+(?:mfs\s+)?cash[\s-]*outs?|outgoing).{0,40}memo|memo.{0,40}(?:latest|last|most\s+recent).{0,40}(?:transfers?/(?:mfs\s+)?cash[\s-]*outs?|transfers?\s+or\s+(?:mfs\s+)?cash[\s-]*outs?)", "f.last_out_memo"),
     (r"(?:latest|last|most\s+recent|previous).{0,60}memo|memo\s+(?:of|on|in|from)\s+.{0,40}(?:latest|last|most\s+recent|previous)", "f.last_memo"),
     (r"(?:latest|last|most\s+recent|previous).{0,50}(?:password\s+)?reset.{0,30}method|method.{0,40}(?:latest|last|most\s+recent|previous).{0,40}reset|(?:latest|last|most\s+recent).{0,20}reset\s+method", "f.last_reset_method"),
-    (r"new\s+device.{0,60}(?:latest|last|most\s+recent)\s+device\s+change|(?:latest|last|most\s+recent)\s+device\s+change.{0,60}new\s+device|device\s+(?:it|they|the\s+customer)\s+(?:last\s+)?moved\s+to", "f.new_device"),
+    (r"new\s+device.{0,80}(?:latest|last|most\s+recent|previous)\b.{0,20}device\s+change|(?:latest|last|most\s+recent)\s+device\s+change.{0,60}new\s+device|device\s+(?:it|they|the\s+customer)\s+(?:last\s+)?moved\s+to", "f.new_device"),
     (r"whether\s+.{0,30}payee\s+is\s+new|payee\s+is\s+new|new\s+payee|never\s+paid", "counterparty.is_new"),
     (r"confirmed.{0,30}fraud|fraudster", "counterparty.confirmed_fraud"),
     (r"(?:first\s+paid|first\s+sent).{0,60}days|days.{0,80}first\s+(?:paid|sent)", "counterparty.first_seen_days"),
+    (r"(?:happened|made|took\s+place|occurred|is|was)\s+(?:in|from|at|inside)\s+(?:the\s+customer's|their|this\s+customer's|the\s+customer’s)\s+(?:own\s+)?(?:usual|home)", "txn.geo_is_home"),
     (r"(?:location|geo|place|city|where\s+.{0,20}made)\b.{0,40}\b(?:is|was|matches|equals)\s+(?:not\s+)?(?:exactly\s+)?(?:the\s+same\s+as\s+|equal\s+to\s+)?(?:the\s+customer's|their)\s+(?:own\s+)?(?:usual|home)|made\s+(?:in|from)\s+(?:the\s+customer's|their|its)\s+(?:usual|home)|(?:geo|place|location)\s+is\s+(?:the\s+customer's\s+)?home|at\s+home|home\s+(?:city|district)\s+matches", "txn.geo_is_home"),
     (r"percent|per\s*cent|%", "txn.amount_pct_of_monthly_avg"),
     (r"\bhour\b|o'clock", "txn.hour"),
@@ -574,6 +575,10 @@ def _explicit(s: str, window, flags):
             except ValueError:
                 return None
         kw = subject_keyword(subj, window, flags)
+        sl = subj.lower()
+        if (op in ("eq", "neq") and isinstance(vals, bool) and re.search(r"\bever\s+paid|already\s+paid|paid\s+(?:this|the)\s+payee\s+before", sl)
+                and not re.search(r"\bnever\b", sl)):
+            return L("counterparty.is_new", op, not vals)  # "has paid before" is the opposite of "is new"
         if kw is None:
             if window is not None:
                 return None

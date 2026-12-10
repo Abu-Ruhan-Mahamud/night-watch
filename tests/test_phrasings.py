@@ -174,6 +174,14 @@ CASES = [
      {"all": [L("event.merchant.country", "neq", "BD"), L("event.entry_mode", "eq", "ONLINE")]}, None),
     ("If this account has already made 2 or more MFS cash-outs in the 60 minutes before this event, hold it as mule activity and keep checking the rest.",
      L("f.cash_count_60m", "gte", 2), None),
+    ("If whether this event happened in the customer's home location is equal to false, hold it with no fraud reason and keep checking the rest.",
+     L("txn.geo_is_home", "eq", False), None),
+    ("If either the amount is 5 or more or whether this event happened in the customer's home location is equal to true, hold it with no fraud reason and keep checking the rest.",
+     {"any": [L("event.amount", "gte", 5), L("txn.geo_is_home", "eq", True)]}, None),
+    ("If the new device ID from this customer's most recent earlier device change is equal to \"D-RECENT-040\", hold it as an account takeover and keep checking the rest.",
+     L("f.new_device", "eq", "D-RECENT-040"), None),
+    ("If whether this customer has ever paid this payee before is equal to true, approve it with no fraud reason and keep checking the rest.",
+     L("counterparty.is_new", "eq", False), None),
 ]
 
 
