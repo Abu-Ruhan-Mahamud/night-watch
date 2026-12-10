@@ -576,9 +576,15 @@ def _explicit(s: str, window, flags):
                 return None
         kw = subject_keyword(subj, window, flags)
         sl = subj.lower()
-        if (op in ("eq", "neq") and isinstance(vals, bool) and re.search(r"\bever\s+paid|already\s+paid|paid\s+(?:this|the)\s+payee\s+before", sl)
-                and not re.search(r"\bnever\b", sl)):
-            return L("counterparty.is_new", op, not vals)  # "has paid before" is the opposite of "is new"
+        if (re.search(r"\bever\s+paid|already\s+paid|paid\s+(?:this|the)\s+payee\s+before", sl)
+                and not re.search(r"\bnever\b", sl) and op in ("eq", "neq", "in", "not_in", "is_missing")):
+            # "has paid this payee before" is the opposite of counterparty.is_new.
+            # Booleans are flipped; other types keep strict typing (never equal a boolean).
+            if isinstance(vals, bool):
+                vals = not vals
+            elif isinstance(vals, list):
+                vals = [(not v) if isinstance(v, bool) else v for v in vals]
+            return L("counterparty.is_new", op, vals)
         if kw is None:
             if window is not None:
                 return None

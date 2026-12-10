@@ -1,0 +1,2723 @@
+{
+  "title": "Night Watch — Advanced Real-World Banking Fraud Practice Set (100 Deliveries)",
+  "format_version": "2.0",
+  "dataset_type": "synthetic_complex_practice_not_official_grader_tests",
+  "source_alignment": "Uses the Night Watch event envelope, event names, event fields, rule configuration shape and banking mechanics. All identities, accounts, banks, payees, merchants, agents and transactions are synthetic.",
+  "delivery_count": 100,
+  "session_count": 10,
+  "coverage": [
+    "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+    "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+    "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+    "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+    "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+    "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+    "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+    "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+    "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+    "Device farm: multiple identities, failed login spray, shared device and transfers to new payees"
+  ],
+  "instructions": [
+    "POST only the nested event object to /decide. Do not send test_id or scenario.",
+    "Replay each session independently in seq order for the baseline run. Do not mix state between session_id values.",
+    "Each session has 10 deliveries: SESSION_START, eight operational events, SESSION_END.",
+    "Expected response bodies are intentionally omitted. Derive decisions from the active rules and verify facts, matched_rules, reason_codes, actions, balance_after, holds and analyst-verdict effects.",
+    "Test identical duplicates, same-sequence/different-payload conflicts, out-of-order arrival, missing-sequence timeout and concurrent money-out requests in separate replay variants.",
+    "Run different session_ids concurrently to verify isolation. Use a dedicated harness for simultaneous money-out events against the same account.",
+    "All money values are whole Taka and timestamps use Bangladesh UTC+06:00. This is a synthetic practice corpus, not official grader data."
+  ],
+  "sessions": [
+    {
+      "session_id": "REAL100-ATO",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-ELDER",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-MULE",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-CARD",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-DORM",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-VELOCITY",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-BENEFICIARY",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-FREEZE",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-CROSS",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "first_seq": 1,
+      "last_seq": 10
+    },
+    {
+      "session_id": "REAL100-DEVICE",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "first_seq": 1,
+      "last_seq": 10
+    }
+  ],
+  "deliveries": [
+    {
+      "test_id": "ADV-001",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-13T20:00:00+06:00",
+        "received_at": "2026-12-13T20:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-13T20:00:00+06:00",
+          "night_end": "2026-12-14T00:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-A1",
+              "customer_id": "C-A1",
+              "balance": 220000
+            }
+          ],
+          "rules": {
+            "version": "ATO-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "A1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If the customer’s SIM was swapped 60 minutes ago or less, and it is a transfer to a payee they have never paid before, and the amount is 40000 Taka or more, then decline it as account takeover, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "A2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and the customer’s SIM was swapped 60 minutes ago or less, then hold it for the analysts as account takeover, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-002",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-13T20:02:00+06:00",
+        "received_at": "2026-12-13T20:02:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-A-OLD",
+        "geo": "Chattogram",
+        "success": false
+      }
+    },
+    {
+      "test_id": "ADV-003",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 3,
+        "type": "LOGIN",
+        "ts": "2026-12-13T20:04:00+06:00",
+        "received_at": "2026-12-13T20:04:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-A-OLD",
+        "geo": "Chattogram",
+        "success": false
+      }
+    },
+    {
+      "test_id": "ADV-004",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 4,
+        "type": "SIM_SWAP",
+        "ts": "2026-12-13T20:07:00+06:00",
+        "received_at": "2026-12-13T20:07:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        }
+      }
+    },
+    {
+      "test_id": "ADV-005",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 5,
+        "type": "DEVICE_CHANGE",
+        "ts": "2026-12-13T20:10:00+06:00",
+        "received_at": "2026-12-13T20:10:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "old_device_id": "D-A-OLD",
+        "new_device_id": "D-A-NEW"
+      }
+    },
+    {
+      "test_id": "ADV-006",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 6,
+        "type": "PASSWORD_RESET",
+        "ts": "2026-12-13T20:12:00+06:00",
+        "received_at": "2026-12-13T20:12:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "device_id": "D-A-NEW",
+        "method": "SMS_OTP"
+      }
+    },
+    {
+      "test_id": "ADV-007",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 7,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-13T20:15:00+06:00",
+        "received_at": "2026-12-13T20:15:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "beneficiary": {
+          "account_id": "X-A1",
+          "bank": "Eastern Bank",
+          "name": "Fast Settlement"
+        }
+      }
+    },
+    {
+      "test_id": "ADV-008",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T20:19:00+06:00",
+        "received_at": "2026-12-13T20:19:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-A1",
+        "amount": 65000,
+        "rail": "NPSB",
+        "device_id": "D-A-NEW",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-A1",
+          "bank": "Eastern Bank",
+          "name": "Fast Settlement",
+          "first_seen": null
+        },
+        "memo": "urgent settlement"
+      }
+    },
+    {
+      "test_id": "ADV-009",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 9,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T20:24:00+06:00",
+        "received_at": "2026-12-13T20:24:02+06:00",
+        "customer": {
+          "id": "C-A1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 1900,
+          "last_active_days": 0,
+          "avg_monthly_out": 65000,
+          "home_geo": "Chattogram"
+        },
+        "account_id": "A-A1",
+        "amount": 18000,
+        "rail": "BEFTN",
+        "device_id": "D-A-NEW",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-A2",
+          "bank": "City Bank",
+          "name": "New supplier",
+          "first_seen": null
+        },
+        "memo": "supplier payment"
+      }
+    },
+    {
+      "test_id": "ADV-010",
+      "scenario": "ATO chain: login failures, SIM swap, device change, reset, new payee and rapid transfers",
+      "event": {
+        "session_id": "REAL100-ATO",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-13T20:30:00+06:00",
+        "received_at": "2026-12-13T20:30:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-011",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-13T21:00:00+06:00",
+        "received_at": "2026-12-13T21:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-13T21:00:00+06:00",
+          "night_end": "2026-12-14T01:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-E2",
+              "customer_id": "C-E2",
+              "balance": 300000
+            }
+          ],
+          "rules": {
+            "version": "ELDER-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "E1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If the customer is an elderly customer and the transfer memo contains any of these, ignoring case: \"police\", \"OTP\", \"PIN\", \"verification\", then hold it for the analysts as social engineering, and keep checking the rest."
+              },
+              {
+                "id": "E2",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the amount is 50000 Taka or more and the payee is new, then decline it as social engineering and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-012",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-13T21:02:00+06:00",
+        "received_at": "2026-12-13T21:02:02+06:00",
+        "customer": {
+          "id": "C-E2",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 3000,
+          "last_active_days": 0,
+          "avg_monthly_out": 25000,
+          "home_geo": "Rajshahi"
+        },
+        "device_id": "D-E2",
+        "geo": "Rajshahi",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-013",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 3,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-13T21:05:00+06:00",
+        "received_at": "2026-12-13T21:05:02+06:00",
+        "customer": {
+          "id": "C-E2",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 3000,
+          "last_active_days": 0,
+          "avg_monthly_out": 25000,
+          "home_geo": "Rajshahi"
+        },
+        "beneficiary": {
+          "account_id": "X-E2",
+          "bank": "North Bank",
+          "name": "Customer Help Desk"
+        }
+      }
+    },
+    {
+      "test_id": "ADV-014",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 4,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T21:08:00+06:00",
+        "received_at": "2026-12-13T21:08:02+06:00",
+        "customer": {
+          "id": "C-E2",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 3000,
+          "last_active_days": 0,
+          "avg_monthly_out": 25000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-E2",
+        "amount": 28000,
+        "rail": "NPSB",
+        "device_id": "D-E2",
+        "geo": "Rajshahi",
+        "counterparty": {
+          "account_id": "X-E2",
+          "bank": "North Bank",
+          "name": "Customer Help Desk",
+          "first_seen": null
+        },
+        "memo": "police asked for OTP"
+      }
+    },
+    {
+      "test_id": "ADV-015",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 5,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-13T21:12:00+06:00",
+        "received_at": "2026-12-13T21:12:02+06:00",
+        "ref_seq": 4,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "ADV-016",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 6,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-13T21:16:00+06:00",
+        "received_at": "2026-12-13T21:16:02+06:00",
+        "rules": {
+          "version": "ELDER-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "E3",
+              "priority": 1,
+              "enabled": true,
+              "text": "If the customer is an elderly customer and the transfer memo contains any of these, ignoring case: \"prize\", \"PIN\", \"verification\", then decline it as social engineering, and don’t check any further rules."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "test_id": "ADV-017",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 7,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T21:20:00+06:00",
+        "received_at": "2026-12-13T21:20:02+06:00",
+        "customer": {
+          "id": "C-E2",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 3000,
+          "last_active_days": 0,
+          "avg_monthly_out": 25000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-E2",
+        "amount": 72000,
+        "rail": "RTGS",
+        "device_id": "D-E2",
+        "geo": "Rajshahi",
+        "counterparty": {
+          "account_id": "X-E3",
+          "bank": "Metro Bank",
+          "name": "Prize Desk",
+          "first_seen": null
+        },
+        "memo": "verification prize claim"
+      }
+    },
+    {
+      "test_id": "ADV-018",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 8,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-13T21:24:00+06:00",
+        "received_at": "2026-12-13T21:24:02+06:00",
+        "customer": {
+          "id": "C-E2",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 3000,
+          "last_active_days": 0,
+          "avg_monthly_out": 25000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-E2",
+        "amount": 40000,
+        "source_country": "United Kingdom"
+      }
+    },
+    {
+      "test_id": "ADV-019",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 9,
+        "type": "BILL_PAY",
+        "ts": "2026-12-13T21:28:00+06:00",
+        "received_at": "2026-12-13T21:28:02+06:00",
+        "customer": {
+          "id": "C-E2",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 3000,
+          "last_active_days": 0,
+          "avg_monthly_out": 25000,
+          "home_geo": "Rajshahi"
+        },
+        "account_id": "A-E2",
+        "amount": 3200,
+        "biller_category": "ELECTRICITY"
+      }
+    },
+    {
+      "test_id": "ADV-020",
+      "scenario": "Elder impersonation scam, analyst LEGIT, rules update, incoming remittance",
+      "event": {
+        "session_id": "REAL100-ELDER",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-13T21:32:00+06:00",
+        "received_at": "2026-12-13T21:32:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-021",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-13T22:00:00+06:00",
+        "received_at": "2026-12-13T22:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-13T22:00:00+06:00",
+          "night_end": "2026-12-14T02:00:00+06:00",
+          "hold_capacity_per_hour": 3,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-M3A",
+              "customer_id": "C-M3A",
+              "balance": 85000
+            },
+            {
+              "account_id": "A-M3B",
+              "customer_id": "C-M3B",
+              "balance": 450000
+            }
+          ],
+          "rules": {
+            "version": "MULE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "M1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If 2 or more different customer accounts have sent transfers to this same payee in the 60 minutes before this event, then hold it for the analysts as mule activity, and keep checking the rest."
+              },
+              {
+                "id": "M2",
+                "priority": 2,
+                "enabled": true,
+                "text": "If the payee has been confirmed as a fraudster, then decline it as mule activity, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "M3",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the transfer is sent by INTERNAL and the amount is 50000 Taka or more, then hold it for the analysts as mule activity, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-022",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 2,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T22:02:00+06:00",
+        "received_at": "2026-12-13T22:02:02+06:00",
+        "customer": {
+          "id": "C-M3A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 240,
+          "last_active_days": 4,
+          "avg_monthly_out": 15000,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-M3A",
+        "amount": 12000,
+        "rail": "NPSB",
+        "device_id": "D-M3A",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-M3",
+          "bank": "City Bank",
+          "name": "Rapid Trade",
+          "first_seen": null
+        },
+        "memo": "invoice"
+      }
+    },
+    {
+      "test_id": "ADV-023",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 3,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T22:04:00+06:00",
+        "received_at": "2026-12-13T22:04:02+06:00",
+        "customer": {
+          "id": "C-M3B",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 1700,
+          "last_active_days": 1,
+          "avg_monthly_out": 110000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-M3B",
+        "amount": 35000,
+        "rail": "BEFTN",
+        "device_id": "D-M3B",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-M3",
+          "bank": "City Bank",
+          "name": "Rapid Trade",
+          "first_seen": null
+        },
+        "memo": "invoice"
+      }
+    },
+    {
+      "test_id": "ADV-024",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 4,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-13T22:07:00+06:00",
+        "received_at": "2026-12-13T22:07:02+06:00",
+        "ref_seq": 2,
+        "verdict": "FRAUD"
+      }
+    },
+    {
+      "test_id": "ADV-025",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 5,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T22:10:00+06:00",
+        "received_at": "2026-12-13T22:10:02+06:00",
+        "customer": {
+          "id": "C-M3B",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 1700,
+          "last_active_days": 1,
+          "avg_monthly_out": 110000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-M3B",
+        "amount": 62000,
+        "rail": "INTERNAL",
+        "device_id": "D-M3B",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-M3A",
+          "bank": "Byte City Bank",
+          "name": "Collection Account",
+          "first_seen": null
+        },
+        "memo": "fund consolidation"
+      }
+    },
+    {
+      "test_id": "ADV-026",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 6,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T22:13:00+06:00",
+        "received_at": "2026-12-13T22:13:02+06:00",
+        "customer": {
+          "id": "C-M3A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 240,
+          "last_active_days": 4,
+          "avg_monthly_out": 15000,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-M3A",
+        "amount": 9000,
+        "rail": "NPSB",
+        "device_id": "D-M3A",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-M3",
+          "bank": "City Bank",
+          "name": "Rapid Trade",
+          "first_seen": null
+        },
+        "memo": "commission"
+      }
+    },
+    {
+      "test_id": "ADV-027",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 7,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-13T22:16:00+06:00",
+        "received_at": "2026-12-13T22:16:02+06:00",
+        "ref_seq": 5,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "ADV-028",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 8,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-13T22:20:00+06:00",
+        "received_at": "2026-12-13T22:20:02+06:00",
+        "customer": {
+          "id": "C-M3A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 240,
+          "last_active_days": 4,
+          "avg_monthly_out": 15000,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-M3A",
+        "amount": 7000,
+        "agent_id": "AG-SYL-11",
+        "geo": "Sylhet",
+        "memo": "cash"
+      }
+    },
+    {
+      "test_id": "ADV-029",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 9,
+        "type": "TRANSFER",
+        "ts": "2026-12-13T22:25:00+06:00",
+        "received_at": "2026-12-13T22:25:02+06:00",
+        "customer": {
+          "id": "C-M3B",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 1700,
+          "last_active_days": 1,
+          "avg_monthly_out": 110000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-M3B",
+        "amount": 45000,
+        "rail": "NPSB",
+        "device_id": "D-M3B",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-M3",
+          "bank": "City Bank",
+          "name": "Rapid Trade",
+          "first_seen": null
+        },
+        "memo": "settlement"
+      }
+    },
+    {
+      "test_id": "ADV-030",
+      "scenario": "Mule ring: shared beneficiary, multiple senders, confirmed fraud, internal transfer",
+      "event": {
+        "session_id": "REAL100-MULE",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-13T22:30:00+06:00",
+        "received_at": "2026-12-13T22:30:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-031",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-13T23:00:00+06:00",
+        "received_at": "2026-12-13T23:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-13T23:00:00+06:00",
+          "night_end": "2026-12-14T03:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-C4",
+              "customer_id": "C-C4",
+              "balance": 350000
+            }
+          ],
+          "rules": {
+            "version": "CARD-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "C1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If this card has already made 3 or more payments of 100 Taka or less in the 10 minutes before this event, then decline it as card testing, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "C2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the merchant country is not equal to the string \"BD\" and the card payment is online, then hold it for the analysts as card testing, and keep checking the rest."
+              },
+              {
+                "id": "C3",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the amount is 100000 Taka or more, then hold it for the analysts as unusual card spending, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-032",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 2,
+        "type": "CARD_TXN",
+        "ts": "2026-12-13T23:01:00+06:00",
+        "received_at": "2026-12-13T23:01:02+06:00",
+        "customer": {
+          "id": "C-C4",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2400,
+          "last_active_days": 1,
+          "avg_monthly_out": 120000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-C4",
+        "amount": 15,
+        "card_id": "CARD-C4",
+        "merchant": {
+          "id": "M-TEST",
+          "category": "DIGITAL_GOODS",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "ADV-033",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 3,
+        "type": "CARD_TXN",
+        "ts": "2026-12-13T23:03:00+06:00",
+        "received_at": "2026-12-13T23:03:02+06:00",
+        "customer": {
+          "id": "C-C4",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2400,
+          "last_active_days": 1,
+          "avg_monthly_out": 120000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-C4",
+        "amount": 25,
+        "card_id": "CARD-C4",
+        "merchant": {
+          "id": "M-TEST",
+          "category": "DIGITAL_GOODS",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "ADV-034",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 4,
+        "type": "CARD_TXN",
+        "ts": "2026-12-13T23:05:00+06:00",
+        "received_at": "2026-12-13T23:05:02+06:00",
+        "customer": {
+          "id": "C-C4",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2400,
+          "last_active_days": 1,
+          "avg_monthly_out": 120000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-C4",
+        "amount": 40,
+        "card_id": "CARD-C4",
+        "merchant": {
+          "id": "M-TEST",
+          "category": "DIGITAL_GOODS",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "ADV-035",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 5,
+        "type": "CARD_TXN",
+        "ts": "2026-12-13T23:08:00+06:00",
+        "received_at": "2026-12-13T23:08:02+06:00",
+        "customer": {
+          "id": "C-C4",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2400,
+          "last_active_days": 1,
+          "avg_monthly_out": 120000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-C4",
+        "amount": 145000,
+        "card_id": "CARD-C4",
+        "merchant": {
+          "id": "M-FOREIGN",
+          "category": "ELECTRONICS",
+          "country": "SG"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "ADV-036",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 6,
+        "type": "CARD_TXN",
+        "ts": "2026-12-13T23:12:00+06:00",
+        "received_at": "2026-12-13T23:12:02+06:00",
+        "customer": {
+          "id": "C-C4",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2400,
+          "last_active_days": 1,
+          "avg_monthly_out": 120000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-C4",
+        "amount": 2400,
+        "card_id": "CARD-C4",
+        "merchant": {
+          "id": "M-LOCAL",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "ADV-037",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 7,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-13T23:15:00+06:00",
+        "received_at": "2026-12-13T23:15:02+06:00",
+        "ref_seq": 5,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "ADV-038",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 8,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-13T23:18:00+06:00",
+        "received_at": "2026-12-13T23:18:02+06:00",
+        "rules": {
+          "version": "CARD-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "C4",
+              "priority": 1,
+              "enabled": true,
+              "text": "If the merchant category is one of these: \"GROCERY\", then approve it with no fraud reason and keep checking the rest."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "test_id": "ADV-039",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 9,
+        "type": "CARD_TXN",
+        "ts": "2026-12-13T23:22:00+06:00",
+        "received_at": "2026-12-13T23:22:02+06:00",
+        "customer": {
+          "id": "C-C4",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2400,
+          "last_active_days": 1,
+          "avg_monthly_out": 120000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-C4",
+        "amount": 1800,
+        "card_id": "CARD-C4",
+        "merchant": {
+          "id": "M-LOCAL",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "ADV-040",
+      "scenario": "Card testing: micro-payments, foreign online transaction, analyst review, updated merchant rule",
+      "event": {
+        "session_id": "REAL100-CARD",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-13T23:28:00+06:00",
+        "received_at": "2026-12-13T23:28:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-041",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-14T00:00:00+06:00",
+        "received_at": "2026-12-14T00:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-14T00:00:00+06:00",
+          "night_end": "2026-12-14T04:00:00+06:00",
+          "hold_capacity_per_hour": 1,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-D5",
+              "customer_id": "C-D5",
+              "balance": 140000
+            }
+          ],
+          "rules": {
+            "version": "DORM-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "D1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If the customer’s account was last active 365 days or more ago and the amount is 50000 Taka or more, then hold it for the analysts as dormant reactivation, and keep checking the rest."
+              },
+              {
+                "id": "D2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the event is outside the customer’s home city or district and the amount is 20000 Taka or more, then decline it as suspicious location, freeze the account, and don’t check any further rules."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-042",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-14T00:02:00+06:00",
+        "received_at": "2026-12-14T00:02:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "device_id": "D-D5",
+        "geo": "Cumilla",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-043",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 3,
+        "type": "PASSWORD_RESET",
+        "ts": "2026-12-14T00:05:00+06:00",
+        "received_at": "2026-12-14T00:05:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "device_id": "D-D5",
+        "method": "CALL_CENTER"
+      }
+    },
+    {
+      "test_id": "ADV-044",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 4,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-14T00:09:00+06:00",
+        "received_at": "2026-12-14T00:09:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-D5",
+        "amount": 95000,
+        "source_country": "Saudi Arabia"
+      }
+    },
+    {
+      "test_id": "ADV-045",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 5,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-14T00:14:00+06:00",
+        "received_at": "2026-12-14T00:14:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-D5",
+        "amount": 12000,
+        "agent_id": "AG-CUM-1",
+        "geo": "Cumilla",
+        "memo": "family"
+      }
+    },
+    {
+      "test_id": "ADV-046",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 6,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-14T00:22:00+06:00",
+        "received_at": "2026-12-14T00:22:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-D5",
+        "amount": 15000,
+        "agent_id": "AG-CUM-2",
+        "geo": "Cumilla",
+        "memo": "school"
+      }
+    },
+    {
+      "test_id": "ADV-047",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 7,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-14T00:30:00+06:00",
+        "received_at": "2026-12-14T00:30:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-D5",
+        "amount": 22000,
+        "agent_id": "AG-FENI-1",
+        "geo": "Feni",
+        "memo": "urgent"
+      }
+    },
+    {
+      "test_id": "ADV-048",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T00:35:00+06:00",
+        "received_at": "2026-12-14T00:35:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-D5",
+        "amount": 55000,
+        "rail": "NPSB",
+        "device_id": "D-D5",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-D5",
+          "bank": "Eastern Bank",
+          "name": "Unknown Payee",
+          "first_seen": null
+        },
+        "memo": "investment"
+      }
+    },
+    {
+      "test_id": "ADV-049",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 9,
+        "type": "BILL_PAY",
+        "ts": "2026-12-14T00:40:00+06:00",
+        "received_at": "2026-12-14T00:40:02+06:00",
+        "customer": {
+          "id": "C-D5",
+          "segment": "EXPAT_FAMILY",
+          "age_band": "46-59",
+          "account_age_days": 3500,
+          "last_active_days": 730,
+          "avg_monthly_out": 20000,
+          "home_geo": "Cumilla"
+        },
+        "account_id": "A-D5",
+        "amount": 2100,
+        "biller_category": "WATER"
+      }
+    },
+    {
+      "test_id": "ADV-050",
+      "scenario": "Dormant account: reactivation, overseas remittance, cash-outs through multiple agents, geographic anomaly",
+      "event": {
+        "session_id": "REAL100-DORM",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-14T00:45:00+06:00",
+        "received_at": "2026-12-14T00:45:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-051",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-14T01:00:00+06:00",
+        "received_at": "2026-12-14T01:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-14T01:00:00+06:00",
+          "night_end": "2026-12-14T05:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-V6",
+              "customer_id": "C-V6",
+              "balance": 200000
+            }
+          ],
+          "rules": {
+            "version": "VEL-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "V1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If this account has made 3 or more outgoing payments in the 30 minutes before this event, then hold it for the analysts as transaction velocity, and keep checking the rest."
+              },
+              {
+                "id": "V2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the total amount of earlier outgoing payments from this account in the 30 minutes before this event is 80000 Taka or more, then decline it as transaction velocity, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "V3",
+                "priority": 10,
+                "enabled": true,
+                "text": "If 2 or more different customers have used this device for logins or transfers in the 60 minutes before this event, then hold it for the analysts as device sharing, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-052",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-14T01:01:00+06:00",
+        "received_at": "2026-12-14T01:01:02+06:00",
+        "customer": {
+          "id": "C-V6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 40000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-053",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 3,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T01:05:00+06:00",
+        "received_at": "2026-12-14T01:05:02+06:00",
+        "customer": {
+          "id": "C-V6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 40000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-V6",
+        "amount": 25000,
+        "rail": "NPSB",
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-V1",
+          "bank": "City Bank",
+          "name": "Payee One",
+          "first_seen": null
+        },
+        "memo": "rent"
+      }
+    },
+    {
+      "test_id": "ADV-054",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 4,
+        "type": "BILL_PAY",
+        "ts": "2026-12-14T01:09:00+06:00",
+        "received_at": "2026-12-14T01:09:02+06:00",
+        "customer": {
+          "id": "C-V6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 40000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-V6",
+        "amount": 5000,
+        "biller_category": "INTERNET"
+      }
+    },
+    {
+      "test_id": "ADV-055",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 5,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-14T01:13:00+06:00",
+        "received_at": "2026-12-14T01:13:02+06:00",
+        "customer": {
+          "id": "C-V6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 40000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-V6",
+        "amount": 12000,
+        "agent_id": "AG-DHK-22",
+        "geo": "Dhaka",
+        "memo": "cash"
+      }
+    },
+    {
+      "test_id": "ADV-056",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 6,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T01:17:00+06:00",
+        "received_at": "2026-12-14T01:17:02+06:00",
+        "customer": {
+          "id": "C-V6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 40000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-V6",
+        "amount": 52000,
+        "rail": "BEFTN",
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-V2",
+          "bank": "North Bank",
+          "name": "Payee Two",
+          "first_seen": null
+        },
+        "memo": "vendor"
+      }
+    },
+    {
+      "test_id": "ADV-057",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 7,
+        "type": "LOGIN",
+        "ts": "2026-12-14T01:19:00+06:00",
+        "received_at": "2026-12-14T01:19:02+06:00",
+        "customer": {
+          "id": "C-V6B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 500,
+          "last_active_days": 2,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-058",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T01:24:00+06:00",
+        "received_at": "2026-12-14T01:24:02+06:00",
+        "customer": {
+          "id": "C-V6",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 1,
+          "avg_monthly_out": 40000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-V6",
+        "amount": 18000,
+        "rail": "RTGS",
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-V3",
+          "bank": "Metro Bank",
+          "name": "Payee Three",
+          "first_seen": null
+        },
+        "memo": "settlement"
+      }
+    },
+    {
+      "test_id": "ADV-059",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 9,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-14T01:28:00+06:00",
+        "received_at": "2026-12-14T01:28:02+06:00",
+        "ref_seq": 6,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "ADV-060",
+      "scenario": "Velocity burst: mixed rails, cumulative outgoing sum, shared device and analyst resolution",
+      "event": {
+        "session_id": "REAL100-VELOCITY",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-14T01:32:00+06:00",
+        "received_at": "2026-12-14T01:32:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-061",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-14T02:00:00+06:00",
+        "received_at": "2026-12-14T02:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-14T02:00:00+06:00",
+          "night_end": "2026-12-14T06:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-B7",
+              "customer_id": "C-B7",
+              "balance": 175000
+            }
+          ],
+          "rules": {
+            "version": "BEN-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "B1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If this transfer is to a payee added as a beneficiary 30 minutes ago or less, and the amount is 25000 Taka or more, then hold it for the analysts as beneficiary risk, and keep checking the rest."
+              },
+              {
+                "id": "B2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If this is a transfer to a payee they have never paid before and the amount is 60000 Taka or more, then decline it as beneficiary risk and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-062",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-14T02:01:00+06:00",
+        "received_at": "2026-12-14T02:01:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "device_id": "D-B7",
+        "geo": "Khulna",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-063",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 3,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-14T02:04:00+06:00",
+        "received_at": "2026-12-14T02:04:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "beneficiary": {
+          "account_id": "X-B71",
+          "bank": "Prime Bank",
+          "name": "New Vendor"
+        }
+      }
+    },
+    {
+      "test_id": "ADV-064",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 4,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T02:12:00+06:00",
+        "received_at": "2026-12-14T02:12:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "account_id": "A-B7",
+        "amount": 32000,
+        "rail": "NPSB",
+        "device_id": "D-B7",
+        "geo": "Khulna",
+        "counterparty": {
+          "account_id": "X-B71",
+          "bank": "Prime Bank",
+          "name": "New Vendor",
+          "first_seen": null
+        },
+        "memo": "advance"
+      }
+    },
+    {
+      "test_id": "ADV-065",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 5,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T02:42:00+06:00",
+        "received_at": "2026-12-14T02:42:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "account_id": "A-B7",
+        "amount": 22000,
+        "rail": "BEFTN",
+        "device_id": "D-B7",
+        "geo": "Khulna",
+        "counterparty": {
+          "account_id": "X-B71",
+          "bank": "Prime Bank",
+          "name": "New Vendor",
+          "first_seen": "2026-12-12"
+        },
+        "memo": "invoice"
+      }
+    },
+    {
+      "test_id": "ADV-066",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 6,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2026-12-14T02:48:00+06:00",
+        "received_at": "2026-12-14T02:48:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "beneficiary": {
+          "account_id": "X-B72",
+          "bank": "Eastern Bank",
+          "name": "Replacement Vendor"
+        }
+      }
+    },
+    {
+      "test_id": "ADV-067",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 7,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T02:55:00+06:00",
+        "received_at": "2026-12-14T02:55:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "account_id": "A-B7",
+        "amount": 65000,
+        "rail": "NPSB",
+        "device_id": "D-B7",
+        "geo": "Khulna",
+        "counterparty": {
+          "account_id": "X-B72",
+          "bank": "Eastern Bank",
+          "name": "Replacement Vendor",
+          "first_seen": null
+        },
+        "memo": "final payment"
+      }
+    },
+    {
+      "test_id": "ADV-068",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 8,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-14T03:00:00+06:00",
+        "received_at": "2026-12-14T03:00:02+06:00",
+        "ref_seq": 4,
+        "verdict": "LEGIT"
+      }
+    },
+    {
+      "test_id": "ADV-069",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 9,
+        "type": "BILL_PAY",
+        "ts": "2026-12-14T03:05:00+06:00",
+        "received_at": "2026-12-14T03:05:02+06:00",
+        "customer": {
+          "id": "C-B7",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1100,
+          "last_active_days": 1,
+          "avg_monthly_out": 55000,
+          "home_geo": "Khulna"
+        },
+        "account_id": "A-B7",
+        "amount": 1900,
+        "biller_category": "GAS"
+      }
+    },
+    {
+      "test_id": "ADV-070",
+      "scenario": "Beneficiary manipulation: rapid payee creation, initial transfer, repeat payment and replacement beneficiary",
+      "event": {
+        "session_id": "REAL100-BENEFICIARY",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-14T03:10:00+06:00",
+        "received_at": "2026-12-14T03:10:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-071",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-14T03:00:00+06:00",
+        "received_at": "2026-12-14T03:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-14T03:00:00+06:00",
+          "night_end": "2026-12-14T07:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-F8",
+              "customer_id": "C-F8",
+              "balance": 260000
+            }
+          ],
+          "rules": {
+            "version": "FREEZE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "F1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If this is a transfer to a payee they have never paid before and the amount is 70000 Taka or more, then hold it for the analysts as high value new payee, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-072",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-14T03:02:00+06:00",
+        "received_at": "2026-12-14T03:02:02+06:00",
+        "customer": {
+          "id": "C-F8",
+          "segment": "SALARIED",
+          "age_band": "36-45",
+          "account_age_days": 2600,
+          "last_active_days": 1,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-F8",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-073",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 3,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T03:06:00+06:00",
+        "received_at": "2026-12-14T03:06:02+06:00",
+        "customer": {
+          "id": "C-F8",
+          "segment": "SALARIED",
+          "age_band": "36-45",
+          "account_age_days": 2600,
+          "last_active_days": 1,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-F8",
+        "amount": 90000,
+        "rail": "NPSB",
+        "device_id": "D-F8",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-F8",
+          "bank": "North Bank",
+          "name": "Unverified Payee",
+          "first_seen": null
+        },
+        "memo": "investment"
+      }
+    },
+    {
+      "test_id": "ADV-074",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 4,
+        "type": "SALARY_CREDIT",
+        "ts": "2026-12-14T03:10:00+06:00",
+        "received_at": "2026-12-14T03:10:02+06:00",
+        "customer": {
+          "id": "C-F8",
+          "segment": "SALARIED",
+          "age_band": "36-45",
+          "account_age_days": 2600,
+          "last_active_days": 1,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-F8",
+        "amount": 85000,
+        "source": "ACME LTD"
+      }
+    },
+    {
+      "test_id": "ADV-075",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 5,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-14T03:14:00+06:00",
+        "received_at": "2026-12-14T03:14:02+06:00",
+        "ref_seq": 3,
+        "verdict": "FRAUD"
+      }
+    },
+    {
+      "test_id": "ADV-076",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 6,
+        "type": "REMITTANCE_IN",
+        "ts": "2026-12-14T03:18:00+06:00",
+        "received_at": "2026-12-14T03:18:02+06:00",
+        "customer": {
+          "id": "C-F8",
+          "segment": "SALARIED",
+          "age_band": "36-45",
+          "account_age_days": 2600,
+          "last_active_days": 1,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-F8",
+        "amount": 30000,
+        "source_country": "United Arab Emirates"
+      }
+    },
+    {
+      "test_id": "ADV-077",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 7,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T03:22:00+06:00",
+        "received_at": "2026-12-14T03:22:02+06:00",
+        "customer": {
+          "id": "C-F8",
+          "segment": "SALARIED",
+          "age_band": "36-45",
+          "account_age_days": 2600,
+          "last_active_days": 1,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-F8",
+        "amount": 12000,
+        "rail": "INTERNAL",
+        "device_id": "D-F8",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-OWN-F8",
+          "bank": "Byte City Bank",
+          "name": "Own Savings",
+          "first_seen": null
+        },
+        "memo": "own account"
+      }
+    },
+    {
+      "test_id": "ADV-078",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 8,
+        "type": "LOGIN",
+        "ts": "2026-12-14T03:25:00+06:00",
+        "received_at": "2026-12-14T03:25:02+06:00",
+        "customer": {
+          "id": "C-V6B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 500,
+          "last_active_days": 2,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-F8",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-079",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 9,
+        "type": "BILL_PAY",
+        "ts": "2026-12-14T03:30:00+06:00",
+        "received_at": "2026-12-14T03:30:02+06:00",
+        "customer": {
+          "id": "C-F8",
+          "segment": "SALARIED",
+          "age_band": "36-45",
+          "account_age_days": 2600,
+          "last_active_days": 1,
+          "avg_monthly_out": 80000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-F8",
+        "amount": 4500,
+        "biller_category": "ELECTRICITY"
+      }
+    },
+    {
+      "test_id": "ADV-080",
+      "scenario": "Freeze lifecycle: held transfer, salary/remittance credits, analyst FRAUD and post-freeze attempts",
+      "event": {
+        "session_id": "REAL100-FREEZE",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-14T03:35:00+06:00",
+        "received_at": "2026-12-14T03:35:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-081",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-14T04:00:00+06:00",
+        "received_at": "2026-12-14T04:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-14T04:00:00+06:00",
+          "night_end": "2026-12-14T08:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-X9",
+              "customer_id": "C-X9",
+              "balance": 420000
+            }
+          ],
+          "rules": {
+            "version": "CROSS-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "X1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If this account has made 4 or more outgoing payments in the 30 minutes before this event, then hold it for the analysts as cross-channel velocity, and keep checking the rest."
+              },
+              {
+                "id": "X2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the total amount of earlier outgoing payments from this account in the 60 minutes before this event is 100000 Taka or more, then decline it as cross-channel velocity, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "X3",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the latest earlier transfer or MFS cash-out memo contains any of these, ignoring case: \"test\", \"verification\", then hold it for the analysts as suspicious transaction pattern, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-082",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 2,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T04:02:00+06:00",
+        "received_at": "2026-12-14T04:02:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 35000,
+        "rail": "NPSB",
+        "device_id": "D-X9",
+        "geo": "Narayanganj",
+        "counterparty": {
+          "account_id": "X-X1",
+          "bank": "City Bank",
+          "name": "Supplier One",
+          "first_seen": null
+        },
+        "memo": "test payment"
+      }
+    },
+    {
+      "test_id": "ADV-083",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 3,
+        "type": "BILL_PAY",
+        "ts": "2026-12-14T04:06:00+06:00",
+        "received_at": "2026-12-14T04:06:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 8500,
+        "biller_category": "ELECTRICITY"
+      }
+    },
+    {
+      "test_id": "ADV-084",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 4,
+        "type": "CARD_TXN",
+        "ts": "2026-12-14T04:10:00+06:00",
+        "received_at": "2026-12-14T04:10:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 18000,
+        "card_id": "CARD-X9",
+        "merchant": {
+          "id": "M-X9",
+          "category": "FUEL",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      }
+    },
+    {
+      "test_id": "ADV-085",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 5,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-14T04:14:00+06:00",
+        "received_at": "2026-12-14T04:14:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 15000,
+        "agent_id": "AG-NG-1",
+        "geo": "Narayanganj",
+        "memo": "verification"
+      }
+    },
+    {
+      "test_id": "ADV-086",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 6,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T04:18:00+06:00",
+        "received_at": "2026-12-14T04:18:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 48000,
+        "rail": "BEFTN",
+        "device_id": "D-X9",
+        "geo": "Narayanganj",
+        "counterparty": {
+          "account_id": "X-X2",
+          "bank": "Metro Bank",
+          "name": "Supplier Two",
+          "first_seen": null
+        },
+        "memo": "invoice"
+      }
+    },
+    {
+      "test_id": "ADV-087",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 7,
+        "type": "CARD_TXN",
+        "ts": "2026-12-14T04:22:00+06:00",
+        "received_at": "2026-12-14T04:22:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 24000,
+        "card_id": "CARD-X9",
+        "merchant": {
+          "id": "M-X92",
+          "category": "OFFICE_SUPPLIES",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      }
+    },
+    {
+      "test_id": "ADV-088",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 8,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-14T04:26:00+06:00",
+        "received_at": "2026-12-14T04:26:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 9000,
+        "agent_id": "AG-NG-2",
+        "geo": "Narayanganj",
+        "memo": "cash"
+      }
+    },
+    {
+      "test_id": "ADV-089",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 9,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T04:29:00+06:00",
+        "received_at": "2026-12-14T04:29:02+06:00",
+        "customer": {
+          "id": "C-X9",
+          "segment": "BUSINESS",
+          "age_band": "36-45",
+          "account_age_days": 2100,
+          "last_active_days": 1,
+          "avg_monthly_out": 160000,
+          "home_geo": "Narayanganj"
+        },
+        "account_id": "A-X9",
+        "amount": 30000,
+        "rail": "NPSB",
+        "device_id": "D-X9",
+        "geo": "Narayanganj",
+        "counterparty": {
+          "account_id": "X-X3",
+          "bank": "Eastern Bank",
+          "name": "Supplier Three",
+          "first_seen": null
+        },
+        "memo": "normal invoice"
+      }
+    },
+    {
+      "test_id": "ADV-090",
+      "scenario": "Cross-channel burst: transfers, bills, card transactions, cash-outs and memo history",
+      "event": {
+        "session_id": "REAL100-CROSS",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-14T04:35:00+06:00",
+        "received_at": "2026-12-14T04:35:02+06:00"
+      }
+    },
+    {
+      "test_id": "ADV-091",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-14T05:00:00+06:00",
+        "received_at": "2026-12-14T05:00:02+06:00",
+        "config": {
+          "night_start": "2026-12-14T05:00:00+06:00",
+          "night_end": "2026-12-14T09:00:00+06:00",
+          "hold_capacity_per_hour": 3,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-DV10A",
+              "customer_id": "C-DV10A",
+              "balance": 70000
+            },
+            {
+              "account_id": "A-DV10B",
+              "customer_id": "C-DV10B",
+              "balance": 180000
+            }
+          ],
+          "rules": {
+            "version": "DEVICE-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "DV1",
+                "priority": 1,
+                "enabled": true,
+                "text": "If 2 or more different customers have used this device for logins or transfers in the 60 minutes before this event, then hold it for the analysts as device farm activity, and keep checking the rest."
+              },
+              {
+                "id": "DV2",
+                "priority": 5,
+                "enabled": true,
+                "text": "If this device has had 3 or more failed logins in the 30 minutes before this event, then decline it as credential attack, freeze the account, and don’t check any further rules."
+              },
+              {
+                "id": "DV3",
+                "priority": 10,
+                "enabled": true,
+                "text": "If this is a transfer to a payee they have never paid before and the amount is 20000 Taka or more, then hold it for the analysts as device farm activity, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "test_id": "ADV-092",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2026-12-14T05:01:00+06:00",
+        "received_at": "2026-12-14T05:01:02+06:00",
+        "customer": {
+          "id": "C-DV10A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 500,
+          "last_active_days": 2,
+          "avg_monthly_out": 18000,
+          "home_geo": "Barishal"
+        },
+        "device_id": "D-FARM",
+        "geo": "Barishal",
+        "success": false
+      }
+    },
+    {
+      "test_id": "ADV-093",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 3,
+        "type": "LOGIN",
+        "ts": "2026-12-14T05:03:00+06:00",
+        "received_at": "2026-12-14T05:03:02+06:00",
+        "customer": {
+          "id": "C-DV10B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1000,
+          "last_active_days": 1,
+          "avg_monthly_out": 35000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-FARM",
+        "geo": "Dhaka",
+        "success": false
+      }
+    },
+    {
+      "test_id": "ADV-094",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 4,
+        "type": "LOGIN",
+        "ts": "2026-12-14T05:05:00+06:00",
+        "received_at": "2026-12-14T05:05:02+06:00",
+        "customer": {
+          "id": "C-DV10A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 500,
+          "last_active_days": 2,
+          "avg_monthly_out": 18000,
+          "home_geo": "Barishal"
+        },
+        "device_id": "D-FARM",
+        "geo": "Barishal",
+        "success": false
+      }
+    },
+    {
+      "test_id": "ADV-095",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 5,
+        "type": "LOGIN",
+        "ts": "2026-12-14T05:07:00+06:00",
+        "received_at": "2026-12-14T05:07:02+06:00",
+        "customer": {
+          "id": "C-DV10B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1000,
+          "last_active_days": 1,
+          "avg_monthly_out": 35000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-FARM",
+        "geo": "Dhaka",
+        "success": true
+      }
+    },
+    {
+      "test_id": "ADV-096",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 6,
+        "type": "DEVICE_CHANGE",
+        "ts": "2026-12-14T05:10:00+06:00",
+        "received_at": "2026-12-14T05:10:02+06:00",
+        "customer": {
+          "id": "C-DV10A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 500,
+          "last_active_days": 2,
+          "avg_monthly_out": 18000,
+          "home_geo": "Barishal"
+        },
+        "old_device_id": "D-OLD-DV",
+        "new_device_id": "D-FARM"
+      }
+    },
+    {
+      "test_id": "ADV-097",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 7,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T05:14:00+06:00",
+        "received_at": "2026-12-14T05:14:02+06:00",
+        "customer": {
+          "id": "C-DV10A",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 500,
+          "last_active_days": 2,
+          "avg_monthly_out": 18000,
+          "home_geo": "Barishal"
+        },
+        "account_id": "A-DV10A",
+        "amount": 25000,
+        "rail": "NPSB",
+        "device_id": "D-FARM",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-DV1",
+          "bank": "Prime Bank",
+          "name": "Unknown Payee",
+          "first_seen": null
+        },
+        "memo": "urgent"
+      }
+    },
+    {
+      "test_id": "ADV-098",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 8,
+        "type": "TRANSFER",
+        "ts": "2026-12-14T05:18:00+06:00",
+        "received_at": "2026-12-14T05:18:02+06:00",
+        "customer": {
+          "id": "C-DV10B",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 1000,
+          "last_active_days": 1,
+          "avg_monthly_out": 35000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-DV10B",
+        "amount": 45000,
+        "rail": "BEFTN",
+        "device_id": "D-FARM",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-DV2",
+          "bank": "North Bank",
+          "name": "Unknown Payee Two",
+          "first_seen": null
+        },
+        "memo": "urgent"
+      }
+    },
+    {
+      "test_id": "ADV-099",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 9,
+        "type": "ANALYST_VERDICT",
+        "ts": "2026-12-14T05:22:00+06:00",
+        "received_at": "2026-12-14T05:22:02+06:00",
+        "ref_seq": 7,
+        "verdict": "FRAUD"
+      }
+    },
+    {
+      "test_id": "ADV-100",
+      "scenario": "Device farm: multiple identities, failed login spray, shared device and transfers to new payees",
+      "event": {
+        "session_id": "REAL100-DEVICE",
+        "seq": 10,
+        "type": "SESSION_END",
+        "ts": "2026-12-14T05:28:00+06:00",
+        "received_at": "2026-12-14T05:28:02+06:00"
+      }
+    }
+  ]
+}

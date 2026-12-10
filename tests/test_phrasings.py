@@ -182,6 +182,10 @@ CASES = [
      L("f.new_device", "eq", "D-RECENT-040"), None),
     ("If whether this customer has ever paid this payee before is equal to true, approve it with no fraud reason and keep checking the rest.",
      L("counterparty.is_new", "eq", False), None),
+    ("If whether this customer has ever paid this payee before is equal to the number 1, hold it as card testing and don't check any further rules.",
+     L("counterparty.is_new", "eq", 1), None),
+    ("If whether this customer has ever paid this payee before is equal to false, approve it as mule activity and don't check any further rules.",
+     L("counterparty.is_new", "eq", True), None),
 ]
 
 
