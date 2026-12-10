@@ -20,8 +20,9 @@ _VSEP = "¦"  # joins the elements of a protected value list
 
 
 def _protect(s: str) -> str:
-    """Keep noun lists ("transfers, MFS cash-outs, card payments or bill payments")
+    """Keep "city or district" and noun lists ("transfers, MFS cash-outs, card payments or bill payments")
     and value lists ("A", "B" or "C") from being split as conditions."""
+    s = re.sub(r"(?i)\bcity\s+or\s+district\b", "city/district", s)
     s = _KIND_LIST.sub(lambda m: re.sub(r"\s*(?:,\s*or|,\s*and|,|\s+or|\s+and)\s+", "/", m.group(0)), s)
 
     def vl(m):
@@ -259,7 +260,7 @@ def feature_of(l: str, w: int | None, flags: set):
     largest = bool(re.search(r"\b(?:largest|biggest|highest|maximum|max|largest\s+single)\b", l))
     total = bool(re.search(r"\b(?:sum|total|add(?:s|ed)?\s+up|altogether|combined|in\s+all|worth)\b", l))
     distinct = bool(re.search(r"\bdifferent\b|\bdistinct\b|\bseparate\b", l))
-    since = bool(re.search(r"minutes?\s+ago|minutes?\s+(?:have\s+)?(?:passed|elapsed)|minutes?\s+since|whole\s+minutes", l))
+    since = bool(re.search(r"minutes?\s+ago|minutes?\b.{0,25}\b(?:passed|elapsed|since)\b|whole\s+minutes|full\s+minutes", l))
 
     if since and w is None:
         if re.search(r"\bsim\b", l):
@@ -346,8 +347,8 @@ SUBJECTS = [
     (r"new\s+device.{0,60}(?:latest|last|most\s+recent)\s+device\s+change|(?:latest|last|most\s+recent)\s+device\s+change.{0,60}new\s+device|device\s+(?:it|they|the\s+customer)\s+(?:last\s+)?moved\s+to", "f.new_device"),
     (r"whether\s+.{0,30}payee\s+is\s+new|payee\s+is\s+new|new\s+payee|never\s+paid", "counterparty.is_new"),
     (r"confirmed.{0,30}fraud|fraudster", "counterparty.confirmed_fraud"),
-    (r"(?:first\s+paid|first\s+sent).{0,60}days|days\s+(?:since|ago).{0,40}first\s+paid", "counterparty.first_seen_days"),
-    (r"made\s+(?:in|from)\s+(?:the\s+customer's|their|its)\s+(?:usual|home)|(?:geo|place|location)\s+is\s+(?:the\s+customer's\s+)?home|at\s+home|home\s+(?:city|district)\s+matches", "txn.geo_is_home"),
+    (r"(?:first\s+paid|first\s+sent).{0,60}days|days.{0,80}first\s+(?:paid|sent)", "counterparty.first_seen_days"),
+    (r"(?:location|geo|place|city|where\s+.{0,20}made)\b.{0,40}\b(?:is|was|matches|equals)\s+(?:not\s+)?(?:exactly\s+)?(?:the\s+same\s+as\s+|equal\s+to\s+)?(?:the\s+customer's|their)\s+(?:own\s+)?(?:usual|home)|made\s+(?:in|from)\s+(?:the\s+customer's|their|its)\s+(?:usual|home)|(?:geo|place|location)\s+is\s+(?:the\s+customer's\s+)?home|at\s+home|home\s+(?:city|district)\s+matches", "txn.geo_is_home"),
     (r"percent|per\s*cent|%", "txn.amount_pct_of_monthly_avg"),
     (r"\bhour\b|o'clock", "txn.hour"),
     (r"\bbalance\b|could\s+still\s+spend|available\s+funds", "account.balance"),
@@ -429,6 +430,8 @@ def _shortcut(s: str, l: str):
     if re.search(r"confirmed.{0,40}fraud|fraudster", l):
         return L("counterparty.confirmed_fraud", "eq", not neg)
     if re.search(r"(?:made|is|was|happened|done)\s+(?:in|from|at)\s+(?:the\s+customer's|their|the\s+customer's\s+own|its)\s+(?:usual|home)|(?:in|from)\s+(?:the\s+customer's|their)\s+home\s+(?:city|district|area)", l):
+        return L("txn.geo_is_home", "eq", not neg)
+    if re.search(r"(?:location|geo|place|city|where\s+(?:it|this\s+\w+|the\s+\w+)\s+(?:was|is)\s+made)\b.{0,40}\b(?:is|was|matches|equals)\s+(?:not\s+)?(?:exactly\s+)?(?:the\s+same\s+as\s+|equal\s+to\s+)?(?:the\s+customer's|their|the\s+customer’s)\s+(?:own\s+)?(?:usual|home)", l):
         return L("txn.geo_is_home", "eq", not neg)
     if re.search(r"(?:login|log-in)\s+(?:worked|succeeded|was\s+successful)", l):
         return L("event.success", "eq", not neg)
